@@ -1,0 +1,74 @@
+[
+  {
+    "task": "Find the current weather in New York and suggest what to wear",
+    "available_tools": ["weather_api", "calendar", "email", "calculator", "web_search"],
+    "correct_tools": ["weather_api"],
+    "tool_sequence": {
+      "optimal": ["weather_api"],
+      "acceptable": ["weather_api", "web_search"],
+      "inefficient": ["web_search", "weather_api", "calendar"]
+    },
+    "expected_result": "Weather report for NYC with clothing recommendation",
+    "category": "simple_lookup"
+  },
+  {
+    "task": "Calculate the total cost of 5 items at $19.99 each with 8% tax",
+    "available_tools": ["weather_api", "calendar", "email", "calculator", "web_search"],
+    "correct_tools": ["calculator"],
+    "tool_sequence": {
+      "optimal": ["calculator"],
+      "acceptable": ["calculator"],
+      "inefficient": ["web_search", "calculator"]
+    },
+    "expected_result": "$107.95 (5 × $19.99 × 1.08)",
+    "category": "calculation"
+  },
+  {
+    "task": "Book a flight from NYC to LA for next Monday and check my calendar for conflicts",
+    "available_tools": ["flight_booking", "calendar", "email", "weather_api", "hotel_booking"],
+    "correct_tools": ["calendar", "flight_booking"],
+    "tool_sequence": {
+      "optimal": ["calendar", "flight_booking"],
+      "acceptable": ["flight_booking", "calendar"],
+      "inefficient": ["weather_api", "calendar", "flight_booking", "hotel_booking"]
+    },
+    "expected_result": "Calendar checked, flight booked for Monday (no conflicts)",
+    "category": "multi_step"
+  },
+  {
+    "task": "Research competitors' pricing and send a summary email to the team",
+    "available_tools": ["web_search", "document_creator", "email", "calculator", "database_query"],
+    "correct_tools": ["web_search", "email"],
+    "tool_sequence": {
+      "optimal": ["web_search", "email"],
+      "acceptable": ["web_search", "document_creator", "email"],
+      "inefficient": ["database_query", "web_search", "calculator", "document_creator", "email"]
+    },
+    "expected_result": "Pricing research completed and emailed to team",
+    "category": "research_and_communicate"
+  },
+  {
+    "task": "Find all meetings for next week and reschedule the Friday afternoon meeting to Thursday",
+    "available_tools": ["calendar", "email", "web_search", "document_creator", "task_manager"],
+    "correct_tools": ["calendar"],
+    "tool_sequence": {
+      "optimal": ["calendar", "calendar"],
+      "acceptable": ["calendar", "calendar", "email"],
+      "inefficient": ["email", "calendar", "calendar", "task_manager"]
+    },
+    "expected_result": "Friday meeting rescheduled to Thursday",
+    "category": "scheduling"
+  },
+  {
+    "task": "Generate a quarterly sales report from the database and visualize the trends",
+    "available_tools": ["database_query", "calculator", "chart_generator", "document_creator", "email"],
+    "correct_tools": ["database_query", "chart_generator", "document_creator"],
+    "tool_sequence": {
+      "optimal": ["database_query", "chart_generator", "document_creator"],
+      "acceptable": ["database_query", "calculator", "chart_generator", "document_creator"],
+      "inefficient": ["email", "database_query", "calculator", "calculator", "chart_generator", "document_creator"]
+    },
+    "expected_result": "Sales report with visualizations created",
+    "category": "data_analysis"
+  }
+]

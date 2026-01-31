@@ -1,0 +1,236 @@
+# 7.7 Custom Metrics (LLM-as-Judge)
+
+## Building Domain-Specific LLM Evaluators
+
+This is one of the most important modules in the course. LLM-as-Judge metrics use large language models to evaluate AI outputs, enabling nuanced, context-aware evaluation that goes beyond simple rule-based checking.
+
+---
+
+## Prerequisites
+
+- Python 3.9+
+- OpenAI API key
+- Galileo API key and project
+- Completed Module 7.5 (Custom Metrics - Deterministic)
+- Understanding of prompt engineering basics
+
+## Setup
+
+```bash
+cd 7.7_Custom_Metrics_LLM_Judge
+pip install -r requirements.txt
+```
+
+Create a `.env` file:
+```
+OPENAI_API_KEY=your_openai_key
+GALILEO_API_KEY=your_galileo_key
+GALILEO_PROJECT=your_project_name
+```
+
+---
+
+## Core Concept
+
+**LLM-as-Judge** uses a language model as an evaluator. Instead of code rules, you write a **judge prompt** that instructs the LLM how to score responses.
+
+```
+┌──────────────────────┐
+│   Response to Eval   │─────┐
+└──────────────────────┘     │
+                              ▼
+                    ┌─────────────────┐
+                    │   Judge Prompt  │
+                    │   + Rubric      │
+                    └─────────────────┘
+                              │
+                              ▼
+                    ┌─────────────────┐
+                    │   LLM Judge     │
+                    │   (GPT-4, etc)  │
+                    └─────────────────┘
+                              │
+                              ▼
+                    ┌─────────────────┐
+                    │  Score + Reason │
+                    └─────────────────┘
+```
+
+---
+
+## Output Types
+
+Galileo supports multiple output types for LLM-as-Judge metrics via `OutputTypeEnum`:
+
+| Output Type | Description | Use Case |
+|-------------|-------------|----------|
+| **boolean** | True/False | Compliance gates, binary decisions |
+| **categorical** | Fixed set of labels | Classification, taxonomy |
+| **discrete** | Integer scale (1-5, 1-10) | Quality ratings |
+| **percentage** | 0-100% | Confidence, coverage |
+| **count** | Integer | Counting occurrences |
+
+---
+
+## Lessons Overview
+
+### Lesson 1: Creating LLM Judge Metrics (`01_creating_llm_judge_metrics.ipynb`)
+**Understanding LLM-as-Judge through the Galileo Console**
+
+A conceptual guide explaining how to create LLM-as-Judge metrics via the Galileo UI:
+
+**Key concepts covered:**
+- What is LLM-as-Judge: Using an LLM to evaluate another LLM's outputs
+- **Judge Prompt Anatomy**: Template variables (`{input}`, `{output}`, `{reference}`, `{target}`, `{context}`, `{tools}`) that let judges access evaluation data
+- **Output Types**: Boolean, Categorical, Discrete, Percentage, Count
+- **UI vs Code**: When to use Galileo Console vs Python SDK
+
+**Best practices:**
+- Provide specific, measurable criteria
+- Include examples of good and bad outputs
+- Test with diverse inputs
+
+### Lesson 2: LLM Judge Prompt Engineering (`02_llm_judge_prompt_engineering.ipynb`)
+**Crafting effective evaluation prompts**
+
+A comprehensive guide to writing judge prompts:
+
+**The Template Variable System:**
+| Variable | Description | Always Available |
+|----------|-------------|------------------|
+| `{input}` | User's input/query | ✅ Yes |
+| `{output}` | LLM's response | ✅ Yes |
+| `{reference}` | Optional expected answer | ❌ Dataset-dependent |
+| `{target}` | Synonym for reference | ❌ Dataset-dependent |
+| `{context}` | RAG retrieved documents | ❌ Pipeline-dependent |
+| `{tools}` | Available tools (agents) | ❌ Agent-dependent |
+
+**Complete Prompt Pattern:**
+1. **Role Definition**: "You are an expert evaluator..."
+2. **Task Description**: What you're evaluating
+3. **Template Variables**: `{input}`, `{output}`, etc.
+4. **Evaluation Criteria**: Specific, measurable criteria
+5. **Scoring Instructions**: Output format (scale, categories)
+6. **Examples** (optional): Few-shot for consistency
+
+**Output Type Guidance:**
+- **Boolean**: Compliance checks, quality gates
+- **Categorical**: Classification, sentiment, tone
+- **Discrete**: Quality ratings on fixed scale
+- **Percentage**: Coverage, completeness
+- **Count**: Countable items in output
+
+### Lesson 3: Creating LLM Judge Metrics in Code (`03_creating_llm_judge_metrics_in_code.ipynb`)
+**Building custom judges with the Python SDK**
+
+Learn to create LLM-as-Judge metrics programmatically using `create_custom_llm_metric`:
+
+**Key imports:**
+```python
+from galileo.resources.models import OutputTypeEnum
+from galileo.metrics import create_custom_llm_metric
+```
+
+**Five complete examples:**
+
+1. **Boolean Metric - Helpfulness Detector**
+   - Detects if response is helpful
+   - Returns True/False
+
+2. **Categorical Metric - Tone Classifier**
+   - Categories: "Professional", "Casual", "Rude"
+   - Returns exact category match
+
+3. **Discrete Metric - Quality Scorer**
+   - Scale: 1-5
+   - Clear rubric for each score level
+
+4. **Percentage Metric - Question Coverage**
+   - How much of the question was addressed
+   - Returns 0-100%
+
+5. **Count Metric - Action Item Counter**
+   - Counts specific deliverables in response
+   - Returns integer
+
+**SDK Function:**
+```python
+create_custom_llm_metric(
+    name="My Metric Name",
+    judge_prompt=judge_prompt_template,
+    output_type=OutputTypeEnum.boolean,  # categorical, discrete, percentage, count
+    min_score=1,  # For discrete
+    max_score=5,  # For discrete
+    categories=["Cat1", "Cat2"],  # For categorical
+)
+```
+
+---
+
+## 🖥️ Console Activities
+
+Several tasks happen in the Galileo Console:
+
+| Task | Where |
+|------|-------|
+| Creating LLM-as-Judge metrics | Console → Metrics → Create |
+| Configuring output types | Metric creation wizard |
+| Setting number of judges | Metric settings |
+| Enabling step-by-step reasoning | Metric settings |
+| Viewing version history | Metric detail page |
+| Testing metrics | Metric → Test tab |
+
+---
+
+## Key Galileo Features for LLM-as-Judge
+
+1. **Output Type Selection** - Choose Boolean, Categorical, Discrete, Percentage, or Count
+2. **Number of Judges** - Run multiple LLM evaluations for reliability
+3. **Step-by-Step Reasoning** - Get explanations for scores
+4. **Ground Truth Integration** - Compare to expected outputs via `{reference}` variable
+5. **Version History** - Track changes to judge prompts
+6. **Testing Interface** - Validate before deploying
+
+---
+
+## File Structure
+
+```
+7.7_Custom_Metrics_LLM_Judge/
+├── README.md                                    # This file
+├── llm_judge_utils.py                           # Utility functions
+├── 01_creating_llm_judge_metrics.ipynb          # UI-based metric creation guide
+├── 02_llm_judge_prompt_engineering.ipynb        # Judge prompt design patterns
+└── 03_creating_llm_judge_metrics_in_code.ipynb  # SDK-based metric creation
+```
+
+---
+
+## What You'll Build
+
+1. **Helpfulness Judge** - Boolean metric for customer support
+2. **Tone Classifier** - Categorical (Professional/Casual/Rude)
+3. **Quality Scorer** - 1-5 discrete scale for response quality
+4. **Question Coverage** - Percentage metric for completeness
+5. **Action Item Counter** - Count metric for specific items
+
+---
+
+## Additional Resources
+
+- [How LLM-as-Judge is Calculated](https://v2docs.galileo.ai/concepts/metrics/how-llm-as-judge-metrics-are-calculated)
+- [Custom LLM Metrics UI](https://v2docs.galileo.ai/concepts/metrics/custom-metrics/custom-metrics-ui-llm)
+- [CLHF for Metric Improvement](https://v2docs.galileo.ai/concepts/metrics/custom-metrics/continuous-learning-via-human-feedback)
+
+---
+
+## Key Takeaways
+
+After completing this module, you'll be able to:
+
+1. ✅ Create LLM-as-Judge metrics via UI and code
+2. ✅ Use template variables (`{input}`, `{output}`, `{reference}`, etc.)
+3. ✅ Choose the right output type for your use case
+4. ✅ Design effective judge prompts with clear rubrics
+5. ✅ Build all five metric types: boolean, categorical, discrete, percentage, count
+6. ✅ Use `create_custom_llm_metric` SDK function

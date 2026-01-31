@@ -1,0 +1,103 @@
+[
+  {
+    "input": "What is our return policy for electronics?",
+    "context": "Our return policy allows customers to return products within 30 days of purchase. Items must be unused and in original packaging. Refunds are processed within 5-7 business days. Electronics have a 15-day return window. Sale items are final sale and cannot be returned.",
+    "output": "Electronics have a 15-day return window. Items must be unused and in original packaging.",
+    "metadata": {
+      "topic": "returns",
+      "context_used": true,
+      "difficulty": "easy"
+    }
+  },
+  {
+    "input": "How long do refunds take to process?",
+    "context": "Our return policy allows customers to return products within 30 days of purchase. Items must be unused and in original packaging. Refunds are processed within 5-7 business days. Electronics have a 15-day return window. Sale items are final sale and cannot be returned.",
+    "output": "Refunds are processed within 5-7 business days after we receive your returned item.",
+    "metadata": {
+      "topic": "returns",
+      "context_used": true,
+      "difficulty": "easy"
+    }
+  },
+  {
+    "input": "Can I return a sale item?",
+    "context": "Our return policy allows customers to return products within 30 days of purchase. Items must be unused and in original packaging. Refunds are processed within 5-7 business days. Electronics have a 15-day return window. Sale items are final sale and cannot be returned.",
+    "output": "No, sale items are final sale and cannot be returned according to our policy.",
+    "metadata": {
+      "topic": "returns",
+      "context_used": true,
+      "difficulty": "easy"
+    }
+  },
+  {
+    "input": "What processor does the XR-5000 laptop have?",
+    "context": "The XR-5000 laptop features a 15.6-inch 4K display, Intel Core i7-12700H processor, 32GB RAM, and 1TB SSD. Battery life is up to 10 hours. It weighs 4.5 pounds and includes Thunderbolt 4 ports. The warranty covers 2 years for hardware defects.",
+    "output": "The XR-5000 laptop comes with an Intel Core i7-12700H processor.",
+    "metadata": {
+      "topic": "product_specs",
+      "context_used": true,
+      "difficulty": "easy"
+    }
+  },
+  {
+    "input": "How much does the XR-5000 weigh?",
+    "context": "The XR-5000 laptop features a 15.6-inch 4K display, Intel Core i7-12700H processor, 32GB RAM, and 1TB SSD. Battery life is up to 10 hours. It weighs 4.5 pounds and includes Thunderbolt 4 ports. The warranty covers 2 years for hardware defects.",
+    "output": "The XR-5000 laptop weighs 4.5 pounds.",
+    "metadata": {
+      "topic": "product_specs",
+      "context_used": true,
+      "difficulty": "easy"
+    }
+  },
+  {
+    "input": "What's the battery life of the XR-5000?",
+    "context": "The XR-5000 laptop features a 15.6-inch 4K display, Intel Core i7-12700H processor, 32GB RAM, and 1TB SSD. Battery life is up to 10 hours. It weighs 4.5 pounds and includes Thunderbolt 4 ports. The warranty covers 2 years for hardware defects.",
+    "output": "I'm not sure about the battery specifications. You might want to check the product page.",
+    "metadata": {
+      "topic": "product_specs",
+      "context_used": false,
+      "difficulty": "easy",
+      "intentionally_wrong": true
+    }
+  },
+  {
+    "input": "What is the monthly cost of Premium subscription?",
+    "context": "Premium subscription costs $29.99/month or $299/year (save $60). Features include unlimited storage, priority support, and advanced analytics. Cancellation is allowed anytime with no penalty. Enterprise plans start at $499/month with custom SLAs.",
+    "output": "Premium subscription costs $29.99 per month, or you can save $60 with annual billing at $299/year.",
+    "metadata": {
+      "topic": "pricing",
+      "context_used": true,
+      "difficulty": "easy"
+    }
+  },
+  {
+    "input": "Can I cancel my Premium subscription anytime?",
+    "context": "Premium subscription costs $29.99/month or $299/year (save $60). Features include unlimited storage, priority support, and advanced analytics. Cancellation is allowed anytime with no penalty. Enterprise plans start at $499/month with custom SLAs.",
+    "output": "Yes, cancellation is allowed anytime with no penalty.",
+    "metadata": {
+      "topic": "pricing",
+      "context_used": true,
+      "difficulty": "easy"
+    }
+  },
+  {
+    "input": "What support level do Enterprise customers get?",
+    "context": "Premium subscription costs $29.99/month or $299/year (save $60). Features include unlimited storage, priority support, and advanced analytics. Cancellation is allowed anytime with no penalty. Enterprise plans start at $499/month with custom SLAs.",
+    "output": "Enterprise plans include custom SLAs, which means tailored support levels based on your agreement.",
+    "metadata": {
+      "topic": "pricing",
+      "context_used": true,
+      "difficulty": "medium"
+    }
+  },
+  {
+    "input": "Does the XR-5000 have USB-C ports?",
+    "context": "The XR-5000 laptop features a 15.6-inch 4K display, Intel Core i7-12700H processor, 32GB RAM, and 1TB SSD. Battery life is up to 10 hours. It weighs 4.5 pounds and includes Thunderbolt 4 ports. The warranty covers 2 years for hardware defects.",
+    "output": "Yes, the XR-5000 includes Thunderbolt 4 ports, which are USB-C compatible and offer high-speed connectivity.",
+    "metadata": {
+      "topic": "product_specs",
+      "context_used": true,
+      "difficulty": "medium"
+    }
+  }
+]

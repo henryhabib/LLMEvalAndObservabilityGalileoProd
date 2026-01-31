@@ -1,0 +1,92 @@
+[
+  {
+    "input": "What is the capital of France?",
+    "output": "Paris is the capital of France.",
+    "metadata": {
+      "category": "geography",
+      "difficulty": "easy",
+      "source": "manual"
+    }
+  },
+  {
+    "input": "What year did World War II end?",
+    "output": "World War II ended in 1945.",
+    "metadata": {
+      "category": "history",
+      "difficulty": "easy",
+      "source": "manual"
+    }
+  },
+  {
+    "input": "What is the chemical symbol for water?",
+    "output": "The chemical symbol for water is H2O.",
+    "metadata": {
+      "category": "science",
+      "difficulty": "easy",
+      "source": "manual"
+    }
+  },
+  {
+    "input": "Who wrote Romeo and Juliet?",
+    "output": "William Shakespeare wrote Romeo and Juliet.",
+    "metadata": {
+      "category": "literature",
+      "difficulty": "easy",
+      "source": "manual"
+    }
+  },
+  {
+    "input": "What is the largest planet in our solar system?",
+    "output": "Jupiter is the largest planet in our solar system.",
+    "metadata": {
+      "category": "science",
+      "difficulty": "easy",
+      "source": "manual"
+    }
+  },
+  {
+    "input": "What is the speed of light?",
+    "output": "The speed of light in a vacuum is approximately 299,792 kilometers per second.",
+    "metadata": {
+      "category": "physics",
+      "difficulty": "medium",
+      "source": "manual"
+    }
+  },
+  {
+    "input": "Explain machine learning in simple terms.",
+    "output": "Machine learning is a type of AI where computers learn patterns from data to make predictions, without being explicitly programmed for each task.",
+    "metadata": {
+      "category": "technology",
+      "difficulty": "medium",
+      "source": "manual"
+    }
+  },
+  {
+    "input": "What are the three states of matter?",
+    "output": "The three states of matter are solid, liquid, and gas.",
+    "metadata": {
+      "category": "science",
+      "difficulty": "easy",
+      "source": "manual"
+    }
+  },
+  {
+    "input": "Who painted the Mona Lisa?",
+    "output": "Leonardo da Vinci painted the Mona Lisa.",
+    "metadata": {
+      "category": "art",
+      "difficulty": "easy",
+      "source": "manual"
+    }
+  },
+  {
+    "input": "What is photosynthesis?",
+    "output": "Photosynthesis is the process by which plants convert sunlight, water, and carbon dioxide into glucose and oxygen.",
+    "metadata": {
+      "category": "biology",
+      "difficulty": "medium",
+      "source": "manual"
+    }
+  }
+]

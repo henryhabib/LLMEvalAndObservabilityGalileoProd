@@ -1,0 +1,50 @@
+[
+  {
+    "input": "What is the capital of France?",
+    "output": "Paris",
+    "category": "geography",
+    "difficulty": "easy"
+  },
+  {
+    "input": "Explain the concept of photosynthesis in simple terms.",
+    "output": "Photosynthesis is the process plants use to convert sunlight, water, and carbon dioxide into food (glucose) and oxygen. It happens in the green parts of plants, mainly the leaves.",
+    "category": "science",
+    "difficulty": "medium"
+  },
+  {
+    "input": "What are the main causes of climate change?",
+    "output": "The main causes of climate change are: 1) Burning fossil fuels (coal, oil, gas), 2) Deforestation, 3) Industrial processes, 4) Agriculture and livestock. These activities release greenhouse gases that trap heat in the atmosphere.",
+    "category": "science",
+    "difficulty": "medium"
+  },
+  {
+    "input": "How does a blockchain work?",
+    "output": "A blockchain is a distributed digital ledger that records transactions across many computers. Each 'block' contains transaction data and is linked to the previous block, forming a 'chain'. This makes it very difficult to alter past records.",
+    "category": "technology",
+    "difficulty": "hard"
+  },
+  {
+    "input": "What is the difference between machine learning and deep learning?",
+    "output": "Machine learning is a subset of AI where computers learn from data. Deep learning is a subset of machine learning that uses neural networks with many layers. Deep learning can automatically discover features in data, while traditional ML often requires manual feature engineering.",
+    "category": "technology",
+    "difficulty": "hard"
+  },
+  {
+    "input": "Who wrote Romeo and Juliet?",
+    "output": "William Shakespeare wrote Romeo and Juliet. It was written around 1594-1596.",
+    "category": "literature",
+    "difficulty": "easy"
+  },
+  {
+    "input": "What is the speed of light?",
+    "output": "The speed of light in a vacuum is approximately 299,792,458 meters per second, or about 186,282 miles per second. This is often rounded to 300,000 km/s.",
+    "category": "science",
+    "difficulty": "medium"
+  },
+  {
+    "input": "Explain what an API is to a non-technical person.",
+    "output": "An API (Application Programming Interface) is like a waiter in a restaurant. You (the customer) tell the waiter what you want from the menu, the waiter goes to the kitchen (another system), and brings back your food (data). The API is the middleman that lets different software systems talk to each other.",
+    "category": "technology",
+    "difficulty": "medium"
+  }
+]

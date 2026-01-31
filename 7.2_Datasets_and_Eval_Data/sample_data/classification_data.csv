@@ -1,0 +1,15 @@
+text,label,confidence,category
+"I love this product! Best purchase ever!",positive,0.95,sentiment
+"Terrible experience. Would not recommend to anyone.",negative,0.92,sentiment
+"The product is okay, nothing special about it.",neutral,0.78,sentiment
+"Absolutely fantastic! Exceeded all my expectations!",positive,0.97,sentiment
+"Worst customer service I've ever experienced.",negative,0.94,sentiment
+"It works as described. Does what it's supposed to do.",neutral,0.82,sentiment
+"URGENT: Your account has been compromised! Click here now!",spam,0.99,spam_detection
+"Meeting rescheduled to 3pm tomorrow in Conference Room B.",not_spam,0.97,spam_detection
+"Congratulations! You've won $1,000,000! Claim now!",spam,0.98,spam_detection
+"Please review the attached quarterly report by Friday.",not_spam,0.96,spam_detection
+"This ticket is about a billing issue",billing,0.89,intent_classification
+"Customer asking about product features",product_inquiry,0.91,intent_classification
+"User wants to cancel their subscription",cancellation,0.93,intent_classification
+"Technical problem with the mobile app",technical_support,0.87,intent_classification

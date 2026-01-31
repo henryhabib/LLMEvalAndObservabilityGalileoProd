@@ -1,0 +1,42 @@
+[
+  {
+    "question": "What is Galileo's approach to LLM observability?",
+    "context": "Galileo provides comprehensive LLM observability through logging, metrics, and experiments. The platform supports manual and automatic logging, various span types for different operations (LLM, tool, retriever, workflow), and integrates with major LLM providers including OpenAI, Anthropic, and others.",
+    "expected_answer": "Galileo provides LLM observability through comprehensive logging (manual and automatic), metrics collection, and an experiments framework. It supports various span types and integrates with major LLM providers.",
+    "expected_citations": ["logging", "metrics", "experiments", "span types"],
+    "domain": "product_documentation",
+    "difficulty": "medium"
+  },
+  {
+    "question": "How do I create a dataset in Galileo?",
+    "context": "Datasets in Galileo can be created via the Console UI or programmatically through the SDK. The Console is best for small datasets and quick edits, while the SDK is better for bulk operations and automation. You can also import data from CSV, JSON, or Feather files.",
+    "expected_answer": "You can create datasets in Galileo either through the Console UI (best for small datasets and quick edits) or programmatically via the SDK (better for bulk operations and automation). File imports are also supported.",
+    "expected_citations": ["Console UI", "SDK", "CSV", "JSON", "Feather"],
+    "domain": "product_documentation",
+    "difficulty": "easy"
+  },
+  {
+    "question": "What metrics does Galileo provide for RAG applications?",
+    "context": "Galileo offers specialized metrics for RAG (Retrieval-Augmented Generation) applications including: Context Relevance (measures if retrieved context is relevant to the query), Context Adherence (measures if the response uses the provided context), Chunk Attribution Utilization (measures how well the model uses retrieved chunks), and Completeness (measures if the response fully addresses the query).",
+    "expected_answer": "Galileo provides RAG-specific metrics including Context Relevance, Context Adherence, Chunk Attribution Utilization, and Completeness to evaluate retrieval and generation quality.",
+    "expected_citations": ["Context Relevance", "Context Adherence", "Chunk Attribution Utilization", "Completeness"],
+    "domain": "product_documentation",
+    "difficulty": "hard"
+  },
+  {
+    "question": "What is the French Revolution?",
+    "context": "The French Revolution was a period of radical political and societal change in France that began with the Estates General of 1789 and ended with the formation of the French Consulate in November 1799. Many of its ideas are considered fundamental principles of liberal democracy. Key events include the storming of the Bastille on July 14, 1789, and the Declaration of the Rights of Man and of the Citizen.",
+    "expected_answer": "The French Revolution (1789-1799) was a period of radical political change in France. Key events included the storming of the Bastille and the Declaration of the Rights of Man. It established fundamental principles of liberal democracy.",
+    "expected_citations": ["1789", "Bastille", "Declaration of the Rights of Man", "liberal democracy"],
+    "domain": "history",
+    "difficulty": "medium"
+  },
+  {
+    "question": "How do neural networks learn?",
+    "context": "Neural networks learn through a process called backpropagation. During training, the network makes predictions, calculates the error (loss) between predictions and actual values, and then adjusts the weights of connections between neurons to minimize this error. This process repeats over many iterations (epochs) with training data until the network achieves acceptable performance.",
+    "expected_answer": "Neural networks learn through backpropagation: they make predictions, calculate the error, and adjust connection weights to minimize the error. This process repeats over many training iterations until acceptable performance is achieved.",
+    "expected_citations": ["backpropagation", "loss", "weights", "epochs"],
+    "domain": "technology",
+    "difficulty": "hard"
+  }
+]

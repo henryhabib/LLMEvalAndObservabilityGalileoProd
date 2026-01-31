@@ -1,0 +1,11 @@
+input,output,intent,difficulty,domain,language
+"How do I reset my password?","To reset your password, go to Settings > Security > Reset Password. You'll receive an email with a reset link.",password_reset,easy,account,en
+"My order hasn't arrived yet. Order #12345","I can see your order #12345 was shipped on Monday and is expected to arrive by Friday. Would you like me to provide tracking details?",order_tracking,easy,orders,en
+"I want a refund for my purchase","I'd be happy to help with your refund. Could you please provide your order number? Refunds typically process within 5-7 business days.",refund_request,medium,orders,en
+"The product I received is damaged","I'm sorry to hear your product arrived damaged. Please send photos of the damage to support@example.com and we'll arrange a replacement or refund within 24 hours.",damaged_product,medium,orders,en
+"Can I change my subscription plan?","Yes! You can change your subscription plan anytime in Account Settings > Subscription. Changes take effect at the start of your next billing cycle.",subscription_change,easy,billing,en
+"Why was I charged twice this month?","I apologize for the confusion. Let me check your billing history. If there was an error, we'll refund the duplicate charge within 3-5 business days.",billing_dispute,hard,billing,en
+"How do I cancel my account?","To cancel your account, go to Settings > Account > Cancel Subscription. Your access will continue until the end of your current billing period.",account_cancellation,easy,account,en
+"The app keeps crashing on my phone","I'm sorry you're experiencing crashes. Please try: 1) Update to the latest app version, 2) Clear the app cache, 3) Restart your device. If issues persist, contact technical support.",technical_issue,hard,technical,en
+"Do you ship internationally?","Yes, we ship to over 50 countries! International shipping typically takes 7-14 business days. Shipping costs are calculated at checkout based on your location.",shipping_inquiry,easy,orders,en
+"I forgot my username","No problem! Enter the email address associated with your account on the login page and click 'Forgot Username'. We'll send your username to that email.",account_recovery,easy,account,en
