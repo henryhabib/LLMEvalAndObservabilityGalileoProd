@@ -561,7 +561,7 @@ def create_local_metric_config(
     """
     Create a configuration dict for a local metric.
     
-    This helps construct the LocalMetricConfig format expected by Galileo.
+    This helps construct the LocalMetricConfig format expected by Splunk AO.
     
     Example:
         config = create_local_metric_config(

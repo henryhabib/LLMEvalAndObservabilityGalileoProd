@@ -1,14 +1,33 @@
-# LLM Evaluation & Observability with Galileo
+# LLM Evaluation & Observability with Splunk Agent Observability (formerly Galileo)
 
-A course repository for learning LLM observability, evaluation, and monitoring using [Galileo](https://www.rungalileo.io/). This is to be used as an add-on to the course: X. This course covers everything from basic logging to advanced custom metrics and LLM-as-Judge evaluation techniques. 
+A course repository for learning LLM observability, evaluation, and monitoring using [Splunk Agent Observability](https://agent-observability-docs.splunk.com/) (Splunk AO), the product formerly called Galileo. This is to be used as an add-on to the course: X. This course covers everything from basic logging to advanced custom metrics and LLM-as-Judge evaluation techniques. 
+
+> **Galileo is now Splunk Agent Observability.** The course videos show the Galileo
+> SDK and console. This repo has been migrated to the new `splunk-ao` SDK, so the code
+> differs from the videos in a few predictable ways:
+>
+> | In the videos (Galileo) | In this repo (Splunk AO) |
+> |---|---|
+> | `pip install galileo` | `pip install "splunk-ao[openai]"` (Python 3.11+) |
+> | `from galileo import GalileoLogger, galileo_context` | `from splunk_ao import SplunkAOLogger, splunk_ao_context` |
+> | `galileo.openai`, `galileo.datasets`, `galileo.experiments`, `galileo.prompts` | `splunk_ao.openai`, `splunk_ao.datasets`, `splunk_ao.experiments`, `splunk_ao.prompts` |
+> | `GalileoScorers.correctness` | `SplunkAOEvaluators.correctness` |
+> | `galileo.metrics.create_custom_llm_metric` / `delete_metric` | `splunk_ao.evaluators.create_custom_llm_evaluator` / `delete_evaluator` |
+> | `GalileoTracingProcessor` | `SplunkAOTracingProcessor` |
+> | `log_stream=` / **Log Streams** | `agent_stream=` / **Agent Streams** |
+> | **Metrics** (console) | **Evaluators** (console) |
+> | `GALILEO_API_KEY`, `GALILEO_PROJECT`, `GALILEO_LOG_STREAM` | `SPLUNK_AO_API_KEY` + `SPLUNK_AO_CONSOLE_URL` (or `SPLUNK_AO_REALM` + `SPLUNK_AO_O11Y_TOKEN`), `SPLUNK_AO_PROJECT`, `SPLUNK_AO_AGENT_STREAM` |
+>
+> References: the [SDK migration guide](https://github.com/splunk/splunk-ao-python/blob/main/splunk-ao-migration-tool/README.md)
+> and the [quickstart](https://agent-observability-docs.splunk.com/getting-started/quickstart).
 
 ---
 
 ## 📋 Prerequisites
 
-- Python 3.9+
+- Python 3.11+
 - OpenAI API key
-- Galileo API key and project
+- A Splunk Agent Observability account, plus either an API key and console URL (on-premises / standalone) or a realm and access token (Splunk Observability Cloud)
 - Basic understanding of LLMs and prompt engineering
 
 ---
@@ -19,20 +38,43 @@ A course repository for learning LLM observability, evaluation, and monitoring u
 
 ```bash
 git clone <repository-url>
-cd LLMEvalAndObservabilityGalileo
+cd LLMEvalAndObservabilityGalileoProd
 pip install -r requirements.txt
 ```
 
 ### 2. Configure Environment Variables
 
-Create a `.env` file in the root directory:
+Copy `.env.example` to `.env` in the root directory and fill it in. Splunk AO has two
+deployment types, and you set the credentials for **one** of them. If you set both, the SDK
+refuses to start.
+
+**On-premises / standalone Agent Observability**
 
 ```env
 OPENAI_API_KEY=your_openai_key
-GALILEO_API_KEY=your_galileo_key
-GALILEO_PROJECT=your_project_name
-GALILEO_LOG_STREAM=your_log_stream_name
+SPLUNK_AO_API_KEY=your_splunk_ao_api_key
+SPLUNK_AO_CONSOLE_URL=https://console.your-deployment.example.com
+SPLUNK_AO_PROJECT=your_project_name
+SPLUNK_AO_AGENT_STREAM=your_agent_stream_name
 ```
+
+- **API key:** open the user menu (top right of the console), then **API keys** > **+ Create new key**. Copy it right away, because it is shown only once.
+- **Console URL:** the address in your browser when you are signed in to the console.
+
+**Splunk Observability Cloud (SaaS)**
+
+```env
+OPENAI_API_KEY=your_openai_key
+SPLUNK_AO_REALM=us1
+SPLUNK_AO_O11Y_TOKEN=your_access_token
+SPLUNK_AO_PROJECT=your_project_name
+SPLUNK_AO_AGENT_STREAM=your_agent_stream_name
+```
+
+- **Realm:** user profile > **My Profile** > **Organizations**. It also appears in your URL, as in `app.<realm>.observability.splunkcloud.com`.
+- **Access token:** **Settings** > **Access tokens**. Creating one needs an Observability Cloud admin.
+
+See [Find your organization keys](https://agent-observability-docs.splunk.com/references/faqs/find-keys) for screenshots.
 
 ### 3. Verify Setup
 
@@ -48,7 +90,7 @@ python "5.2_Environment Setup/galileo_setup.py"
 
 | Module | Description |
 |--------|-------------|
-| **5.2 Environment Setup** | Initial configuration of Galileo and OpenAI credentials |
+| **5.2 Environment Setup** | Initial configuration of Splunk AO and OpenAI credentials |
 
 ### Section 6: Logging & Observability
 
@@ -75,7 +117,7 @@ python "5.2_Environment Setup/galileo_setup.py"
 *Initial configuration and connection verification*
 
 - Loading environment variables
-- Initializing GalileoLogger
+- Initializing SplunkAOLogger
 - Creating your first session, trace, and span
 
 ---
@@ -84,10 +126,10 @@ python "5.2_Environment Setup/galileo_setup.py"
 *Instrument LLM agents with full observability*
 
 **Lessons:**
-1. **Manual Logging Basics** - GalileoLogger fundamentals
+1. **Manual Logging Basics** - SplunkAOLogger fundamentals
 2. **Span Types & Metadata** - LLM, Tool, Retriever, and Workflow spans
 3. **The @log Decorator** - Quick function instrumentation
-4. **Galileo OpenAI SDK** - Automatic logging with zero config
+4. **Splunk AO OpenAI SDK** - Automatic logging with zero config
 
 **Key Concepts:**
 ```
@@ -127,7 +169,7 @@ Session (user conversation)
 *Evaluate and iterate on LLM applications*
 
 **Lessons:**
-1. **Playground Experiments** - Quick iteration in Galileo UI
+1. **Playground Experiments** - Quick iteration in Splunk AO UI
 2. **Experiments in Code** - Programmatic experiments with SDK
 3. **Unit Test Experiments** - Quality gates for CI/CD
 
@@ -193,7 +235,7 @@ Dataset → Prompt/Code → LLM → Outputs → Metrics → Compare & Iterate
 ## 📁 Repository Structure
 
 ```
-LLMEvalAndObservabilityGalileo/
+LLMEvalAndObservabilityGalileoProd/
 ├── README.md                           # This file
 ├── requirements.txt                    # All dependencies
 ├── .env                                # Your credentials (not committed)
@@ -248,7 +290,8 @@ LLMEvalAndObservabilityGalileo/
 
 | Package | Purpose |
 |---------|---------|
-| `galileo[openai]` | Core Galileo SDK with OpenAI integration |
+| `splunk-ao[openai]` | Splunk Agent Observability SDK with OpenAI integration |
+| `openai-agents` | OpenAI Agents SDK (agent examples in 6.2, 6.3, 7.4) |
 | `openai` | OpenAI API client |
 | `python-dotenv` | Environment variable management |
 | `pandas` | Data manipulation |
@@ -260,15 +303,17 @@ LLMEvalAndObservabilityGalileo/
 
 ## 🔗 Resources
 
-- [Galileo Documentation](https://docs.rungalileo.io/)
-- [Galileo Console](https://console.rungalileo.io/)
+- [Splunk Agent Observability Documentation](https://agent-observability-docs.splunk.com/)
+- [Quickstart: log your first trace](https://agent-observability-docs.splunk.com/getting-started/quickstart)
+- [Splunk AO Python SDK](https://github.com/splunk/splunk-ao-python)
+- [Galileo → Splunk AO migration guide](https://github.com/splunk/splunk-ao-python/blob/main/splunk-ao-migration-tool/README.md)
 - [OpenAI API Reference](https://platform.openai.com/docs/api-reference)
 
 ---
 
 ## 📝 License
 
-This project is for educational purposes as part of the Udemy course on LLM Observability and Galileo.
+This project is for educational purposes as part of the Udemy course on LLM Observability and Splunk AO.
 
 ---
 

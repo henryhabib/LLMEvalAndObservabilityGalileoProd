@@ -1,12 +1,12 @@
 # 6.2 Logging an Agent
 
-This section teaches you how to instrument an LLM agent with Galileo logging for full observability. By the end, you'll understand manual logging, automated SDK integration, span types, decorators, and the OpenAI Agents SDK integration.
+This section teaches you how to instrument an LLM agent with Splunk AO logging for full observability. By the end, you'll understand manual logging, automated SDK integration, span types, decorators, and the OpenAI Agents SDK integration.
 
 ## Prerequisites
 
-- Python 3.9+
+- Python 3.11+
 - OpenAI API key
-- Galileo API key and project
+- Splunk AO API key and project
 
 ## Setup
 
@@ -18,29 +18,32 @@ pip install -r requirements.txt
 Create a `.env` file with your credentials:
 ```
 OPENAI_API_KEY=your_openai_key
-GALILEO_API_KEY=your_galileo_key
-GALILEO_PROJECT=your_project_name
-GALILEO_LOG_STREAM=your_log_stream_name
+SPLUNK_AO_API_KEY=your_splunk_ao_api_key
+SPLUNK_AO_CONSOLE_URL=https://your-console-url
+# Splunk Observability Cloud instead? Replace the two lines above with
+# SPLUNK_AO_REALM and SPLUNK_AO_O11Y_TOKEN (see the root .env.example)
+SPLUNK_AO_PROJECT=your_project_name
+SPLUNK_AO_AGENT_STREAM=your_agent_stream_name
 ```
 
 ## Lessons Overview
 
 ### Lesson 1: Manual Logging Basics (`01_manual_logging_basics.ipynb`)
-**GalileoLogger fundamentals: session → trace → spans → conclude → flush**
+**SplunkAOLogger fundamentals: session → trace → spans → conclude → flush**
 
-Learn the core building blocks of Galileo logging:
-- Initialize the GalileoLogger with project and log_stream
+Learn the core building blocks of Splunk AO logging:
+- Initialize the SplunkAOLogger with project and agent_stream
 - Understand the hierarchy: Sessions → Traces → Spans
 - Start sessions and traces for organizing logs
 - Add LLM spans with full metadata (tokens, latency, temperature)
 - Conclude traces with final output and status codes
-- Flush logs to send them to Galileo
+- Flush logs to send them to Splunk AO
 - Build multi-turn conversations with proper logging structure
 
 ### Lesson 2: Span Types & Metadata (`02_span_types_and_metadata.ipynb`)
 **Deep dive into the 4 span types and rich metadata capture**
 
-Learn the different span types Galileo supports:
+Learn the different span types Splunk AO supports:
 - **LLM Spans**: Model calls with tokens, latency, temperature, finish_reason
 - **Tool Spans**: Function/API executions with tool name, arguments, and results
 - **Retriever Spans**: RAG operations with queries, documents, relevance scores, and sources
@@ -61,16 +64,16 @@ Use decorators for rapid observability:
 - Decorating LLM wrapper functions (summarize, classify, answer)
 - Building a smart assistant with automatic logging
 
-### Lesson 4: Galileo OpenAI SDK (`04_galileo_openai_sdk.ipynb`)
-**Zero-config automatic logging with the Galileo OpenAI wrapper**
+### Lesson 4: Splunk AO OpenAI SDK (`04_galileo_openai_sdk.ipynb`)
+**Zero-config automatic logging with the Splunk AO OpenAI wrapper**
 
 Get logging for free with minimal code changes:
-- Import change: `from galileo.openai import openai` instead of standard OpenAI
+- Import change: `from splunk_ao.openai import openai` instead of standard OpenAI
 - Automatic capture of tokens, latency, and model information
 - Tool/function calls logged automatically
 - Grouping calls into traces with `start_trace()`
 - **OpenAI Agents SDK Integration**:
-  - Using `GalileoTracingProcessor` with `set_trace_processors()`
+  - Using `SplunkAOTracingProcessor` with `set_trace_processors()`
   - Logging agents with tools (Bitcoin price, weather, math)
   - File search and web search tool logging
   - Custom function tools with RAG simulation
@@ -83,7 +86,7 @@ Get logging for free with minimal code changes:
 6.2_Logging_an_Agent/
 ├── README.md                           # This file
 ├── agent_utils.py                      # Shared utilities and sample data
-├── 01_manual_logging_basics.ipynb      # Manual GalileoLogger usage
+├── 01_manual_logging_basics.ipynb      # Manual SplunkAOLogger usage
 ├── 02_span_types_and_metadata.ipynb    # Span types & rich metadata
 ├── 03_log_decorator.ipynb              # @log decorator usage
 └── 04_galileo_openai_sdk.ipynb         # Automatic logging with SDK & Agents
@@ -122,7 +125,7 @@ Session (e.g., user conversation)
 ## Tips for Course Followers
 
 1. **Run notebooks in order** - Each builds on concepts from the previous
-2. **Check the Galileo dashboard** after each notebook to see your logs
+2. **Check the Splunk AO dashboard** after each notebook to see your logs
 3. **Pay attention to the metadata** - Understanding what to log is key for debugging
 4. **Try the OpenAI Agents examples** - See how complex agent workflows are logged
 
@@ -133,7 +136,7 @@ Session (e.g., user conversation)
 ✅ Model your agent as different span types for debuggability  
 ✅ Capture rich metadata (tokens, latency, tool calls, etc.)  
 ✅ Use @log decorators for quick instrumentation  
-✅ Log OpenAI Agents SDK applications with Galileo tracing  
+✅ Log OpenAI Agents SDK applications with Splunk AO tracing  
 ✅ Choose the right logging approach for each situation  
 
 ## Next Section

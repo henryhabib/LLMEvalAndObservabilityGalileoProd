@@ -2,7 +2,7 @@
 04_real_agent_calls.py - Real Agent Calls with OpenAI Agents SDK
 
 This script creates a real LLM-powered agent using the OpenAI Agents SDK
-with Galileo tracing. It includes:
+with Splunk AO tracing. It includes:
 
 Tools:
 - get_price_of_bitcoin(): Real API call to CoinGecko
@@ -37,8 +37,8 @@ from dotenv import load_dotenv
 # Load environment variables
 load_dotenv()
 
-# Galileo imports
-from galileo.handlers.openai_agents import GalileoTracingProcessor
+# Splunk AO imports
+from splunk_ao.handlers.openai_agents import SplunkAOTracingProcessor
 
 # OpenAI Agents SDK imports
 from agents import Agent, Runner, function_tool, set_trace_processors
@@ -358,7 +358,7 @@ async def run_agent_calls(
     spread_minutes: float = 0
 ) -> list:
     """
-    Run multiple agent calls with Galileo tracing.
+    Run multiple agent calls with Splunk AO tracing.
     
     Args:
         num_calls: Number of calls to make
@@ -368,8 +368,8 @@ async def run_agent_calls(
     Returns:
         List of call results
     """
-    # Set up Galileo tracing
-    set_trace_processors([GalileoTracingProcessor()])
+    # Set up Splunk AO tracing
+    set_trace_processors([SplunkAOTracingProcessor()])
     
     # Create agents
     science_agent = create_science_expert_agent()
@@ -433,7 +433,7 @@ def print_summary(results: list) -> None:
                 print(f"  Call {i}: {r['error']}")
     
     print("\n" + "="*60)
-    print("Check your Galileo dashboard to explore:")
+    print("Check your Splunk AO dashboard to explore:")
     print("  - Session → Trace → Span navigation")
     print("  - Tool execution spans")
     print("  - Agent handoff visualization")

@@ -191,7 +191,7 @@ def get_model_settings_presets() -> dict:
 def render_template(template: str, variables: dict) -> str:
     """
     Render a mustache-style template with variables.
-    This is for preview purposes - Galileo does this automatically.
+    This is for preview purposes - Splunk AO does this automatically.
     
     Args:
         template: String with {{ variable }} placeholders

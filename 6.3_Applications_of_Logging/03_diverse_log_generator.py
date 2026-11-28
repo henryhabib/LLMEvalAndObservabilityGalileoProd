@@ -1,7 +1,7 @@
 """
 03_diverse_log_generator.py - Simple LLM Log Generator
 
-Makes real OpenAI calls with varied token counts, logging to Galileo.
+Makes real OpenAI calls with varied token counts, logging to Splunk AO.
 
 Usage:
     python 03_diverse_log_generator.py --calls 20 --min-tokens 50 --max-tokens 500
@@ -12,9 +12,9 @@ import time
 import random
 import argparse
 from dotenv import load_dotenv
-from galileo.openai import OpenAI
+from splunk_ao.openai import OpenAI
 
-from galileo import GalileoLogger, galileo_context
+from splunk_ao import SplunkAOLogger, splunk_ao_context
 
 load_dotenv()
 
@@ -63,15 +63,15 @@ def run_llm_calls(
     """Run LLM calls with varied token counts."""
     
     client = OpenAI()
-    project = os.getenv("GALILEO_PROJECT", "llm-monitoring-course")
-    log_stream = os.getenv("GALILEO_LOG_STREAM", "diverse-logs")
+    project = os.getenv("SPLUNK_AO_PROJECT", "llm-monitoring-course")
+    agent_stream = os.getenv("SPLUNK_AO_AGENT_STREAM", "diverse-logs")
     
-    logger = GalileoLogger(project=project, log_stream=log_stream)
+    logger = SplunkAOLogger(project=project, agent_stream=agent_stream)
     
     print(f"\n🚀 Running {num_calls} LLM calls")
     print(f"   Token range: {min_tokens} - {max_tokens}")
     print(f"   Project: {project}")
-    print(f"   Log Stream: {log_stream}")
+    print(f"   Agent Stream: {agent_stream}")
     print("=" * 50)
     
     for i in range(num_calls):
@@ -87,7 +87,7 @@ def run_llm_calls(
             question = random.choice(QUESTIONS[6:])
         
         # Start trace
-        logger = galileo_context.get_logger_instance()
+        logger = splunk_ao_context.get_logger_instance()
         logger.start_session("diverse_logs")
         logger.start_trace(input=question, name="llm_call")
         
@@ -104,7 +104,7 @@ def run_llm_calls(
         input_tokens = response.usage.prompt_tokens
         output_tokens = response.usage.completion_tokens
         
-        # Log to Galileo
+        # Log to Splunk AO
         # logger.add_llm_span(
         #     input=question,
         #     output=output,
@@ -122,7 +122,7 @@ def run_llm_calls(
         print(f"✅ Call {i+1:3d}/{num_calls}: {latency_ms:6.0f}ms | {input_tokens + output_tokens:4d} tokens | max={max_tok}")
     
     print("=" * 50)
-    print(f"🎉 Done! {num_calls} calls logged to Galileo.")
+    print(f"🎉 Done! {num_calls} calls logged to Splunk AO.")
 
 
 def main():

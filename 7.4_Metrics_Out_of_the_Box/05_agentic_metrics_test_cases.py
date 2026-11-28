@@ -1,8 +1,8 @@
 """
-03_agentic_metrics_test_cases.py - Agent Calls with Intentional Issues for Galileo Metrics Testing
+03_agentic_metrics_test_cases.py - Agent Calls with Intentional Issues for Splunk AO Metrics Testing
 
 This script creates agent calls that intentionally have issues/failures to test
-Galileo's agentic metrics. It simulates:
+Splunk AO's agentic metrics. It simulates:
 
 Metrics Being Tested:
 - Agent Efficiency: Excessive tool calls, redundant operations
@@ -13,7 +13,7 @@ Metrics Being Tested:
 - Tool Selection Quality: Wrong tool choices for the task
 
 The key is that the AGENT itself makes these mistakes (via prompt engineering),
-so Galileo's metrics will properly detect and score them.
+so Splunk AO's metrics will properly detect and score them.
 
 Usage:
     python 03_agentic_metrics_test_cases.py
@@ -31,13 +31,13 @@ from dotenv import load_dotenv
 # Load environment variables
 load_dotenv()
 
-# Galileo imports
-from galileo.handlers.openai_agents import GalileoTracingProcessor
+# Splunk AO imports
+from splunk_ao.handlers.openai_agents import SplunkAOTracingProcessor
 
 # OpenAI Agents SDK imports
 from agents import Agent, Runner, function_tool, set_trace_processors
 
-set_trace_processors([GalileoTracingProcessor()])
+set_trace_processors([SplunkAOTracingProcessor()])
 
 
 # =============================================================================
@@ -720,15 +720,15 @@ def print_summary(all_results: list) -> None:
         print(f"   Success Rate: {successful}/{total} ({successful/total*100:.0f}%)")
         
         if test_result.get("expected_metrics"):
-            print("   Expected Galileo Metrics:")
+            print("   Expected Splunk AO Metrics:")
             for metric, expected in test_result["expected_metrics"].items():
                 print(f"     - {metric}: {expected}")
     
     print("\n" + "="*70)
-    print("CHECK YOUR GALILEO DASHBOARD")
+    print("CHECK YOUR SPLUNK AO DASHBOARD")
     print("="*70)
     print("""
-Navigate to your Galileo dashboard to see how the metrics differ:
+Navigate to your Splunk AO dashboard to see how the metrics differ:
 
 1. Agent Efficiency - Compare 'Normal Baseline' vs 'Inefficiency Test'
    - Look at tool calls per session

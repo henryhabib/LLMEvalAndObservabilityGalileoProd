@@ -1,7 +1,7 @@
 """
 01_simulated_llm_calls.py - Simulated LLM Calls (No API)
 
-This script generates N simulated LLM calls and logs them to Galileo
+This script generates N simulated LLM calls and logs them to Splunk AO
 WITHOUT making actual API calls. This is useful for:
 
 1. Generating diverse log data quickly
@@ -26,8 +26,8 @@ import argparse
 from datetime import datetime
 from dotenv import load_dotenv
 
-from galileo import GalileoLogger
-from galileo import galileo_context
+from splunk_ao import SplunkAOLogger
+from splunk_ao import splunk_ao_context
 
 from logging_utils import (
     simulate_llm_call,
@@ -43,32 +43,32 @@ def run_simulated_llm_calls(
     num_runs: int = 10,
     error_rate: float = 0.15,
     spread_minutes: float = 0,
-    log_stream: str = None,
+    agent_stream: str = None,
     verbose: bool = True
 ) -> list:
     """
-    Run N simulated LLM calls and log them to Galileo.
+    Run N simulated LLM calls and log them to Splunk AO.
     
     Args:
         num_runs: Number of simulated calls to make
         error_rate: Probability of simulating an error (0.0 to 1.0)
         spread_minutes: If > 0, spread calls randomly over this many minutes
-        log_stream: Optional custom log stream name
+        agent_stream: Optional custom agent stream name
         verbose: Whether to print progress
     
     Returns:
         List of result dictionaries
     """
-    # Initialize Galileo logger
-    logger = GalileoLogger(
-        project=os.getenv("GALILEO_PROJECT", "llm-monitoring-course"),
-        log_stream=log_stream or os.getenv("GALILEO_LOG_STREAM", "6.3-simulated-llm-calls")
+    # Initialize Splunk AO logger
+    logger = SplunkAOLogger(
+        project=os.getenv("SPLUNK_AO_PROJECT", "llm-monitoring-course"),
+        agent_stream=agent_stream or os.getenv("SPLUNK_AO_AGENT_STREAM", "6.3-simulated-llm-calls")
     )
     
     if verbose:
         print(f"\n🚀 Starting {num_runs} simulated LLM calls")
-        print(f"   Project: {os.getenv('GALILEO_PROJECT', 'llm-monitoring-course')}")
-        print(f"   Log Stream: {log_stream or os.getenv('GALILEO_LOG_STREAM', '6.3-simulated-llm-calls')}")
+        print(f"   Project: {os.getenv('SPLUNK_AO_PROJECT', 'llm-monitoring-course')}")
+        print(f"   Agent Stream: {agent_stream or os.getenv('SPLUNK_AO_AGENT_STREAM', '6.3-simulated-llm-calls')}")
         print(f"   Error Rate: {error_rate*100:.0f}%")
         if spread_minutes > 0:
             print(f"   Spread Over: {spread_minutes} minutes")
@@ -108,7 +108,7 @@ def run_simulated_llm_calls(
         )
         
         # Start a session for this call
-        logger = galileo_context.get_logger_instance()
+        logger = splunk_ao_context.get_logger_instance()
         logger.start_session("Simulated Examples")
 
         logger.start_trace(
@@ -134,7 +134,7 @@ def run_simulated_llm_calls(
             logger.conclude(output=sim_result.output_text, status_code=200)
             status_emoji = "✅"
         else:
-            # For API failures to show in Galileo dashboard:
+            # For API failures to show in Splunk AO dashboard:
             # Use HTTP-style status codes (4xx/5xx) on BOTH the span AND the trace
             # The dashboard's "API Failures" metric counts traces with status_code >= 400
             error_output = json.dumps({
@@ -196,7 +196,7 @@ def run_simulated_llm_calls(
     logger.flush()
     
     if verbose:
-        print(f"\n✓ Logs flushed to Galileo")
+        print(f"\n✓ Logs flushed to Splunk AO")
         print_run_summary(results, "Simulated LLM Calls Summary")
     
     return results
@@ -238,7 +238,7 @@ def main():
     print(f"⚡ Avg Latency:   {avg_latency_ms:.1f}ms")
     print("=" * 60)
     print(f"\n🎉 Generated {len(results)} simulated LLM call logs!")
-    print("📊 Open your Galileo dashboard to explore the data.")
+    print("📊 Open your Splunk AO dashboard to explore the data.")
 
 
 if __name__ == "__main__":

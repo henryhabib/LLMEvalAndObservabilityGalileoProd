@@ -226,13 +226,13 @@ def get_customer_service_dataset(n: Optional[int] = None) -> list[dict]:
 
 def get_dataset_for_galileo(include_metadata: bool = True) -> list[dict]:
     """
-    Format the dataset for Galileo experiments.
+    Format the dataset for Splunk AO experiments.
     
     Args:
         include_metadata: Whether to include metadata fields
     
     Returns:
-        List of dataset rows formatted for Galileo
+        List of dataset rows formatted for Splunk AO
     """
     dataset = get_customer_service_dataset()
     if include_metadata:
@@ -276,7 +276,7 @@ def create_llm_function(system_prompt: str, model: str = "gpt-4o-mini"):
     Returns:
         A function that takes input and returns LLM response
     """
-    from galileo.openai import openai
+    from splunk_ao.openai import openai
     
     client = openai.OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
     
@@ -337,7 +337,7 @@ def create_varied_llm_function(
         A function that takes input and returns varied LLM responses
     """
     import time
-    from galileo.openai import openai
+    from splunk_ao.openai import openai
     
     if variation is None:
         variation = ExperimentVariation()
@@ -464,7 +464,7 @@ def wait_for_experiment_results(
         Dict of metric_name -> average value
     """
     import time
-    from galileo.experiments import get_experiment
+    from splunk_ao.experiments import get_experiment
     
     start_time = time.time()
     

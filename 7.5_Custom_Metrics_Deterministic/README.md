@@ -2,15 +2,15 @@
 
 ## Code-Based Metrics for Domain-Specific Evaluation
 
-This module teaches you how to create custom deterministic (code-based) metrics in Galileo. You'll learn the difference between local and registered metrics, build practical examples like word count and keyword detection, and create composite metrics that combine multiple evaluations.
+This module teaches you how to create custom deterministic (code-based) metrics in Splunk AO. You'll learn the difference between local and registered metrics, build practical examples like word count and keyword detection, and create composite metrics that combine multiple evaluations.
 
 ---
 
 ## Prerequisites
 
-- Python 3.9+
+- Python 3.11+
 - OpenAI API key
-- Galileo API key and project
+- Splunk AO API key and project
 - Completed Module 7.4 (Metrics Out of the Box)
 - Basic Python programming knowledge
 
@@ -24,8 +24,11 @@ pip install -r requirements.txt
 Create a `.env` file with your credentials:
 ```
 OPENAI_API_KEY=your_openai_key
-GALILEO_API_KEY=your_galileo_key
-GALILEO_PROJECT=your_project_name
+SPLUNK_AO_API_KEY=your_splunk_ao_api_key
+SPLUNK_AO_CONSOLE_URL=https://your-console-url
+# Splunk Observability Cloud instead? Replace the two lines above with
+# SPLUNK_AO_REALM and SPLUNK_AO_O11Y_TOKEN (see the root .env.example)
+SPLUNK_AO_PROJECT=your_project_name
 ```
 
 ---
@@ -49,7 +52,7 @@ GALILEO_PROJECT=your_project_name
 | Type | Where It Runs | How It's Shared | Best For |
 |------|---------------|-----------------|----------|
 | **Local Metrics** | Your Python environment | Share via code | Rapid iteration, testing |
-| **Registered Metrics** | Galileo's environment | Organization-wide via UI | Production, team-wide standards |
+| **Registered Metrics** | Splunk AO's environment | Organization-wide via UI | Production, team-wide standards |
 
 ---
 
@@ -73,7 +76,7 @@ Learn to build local metrics using `LocalMetricConfig`:
 
 **Complete example:**
 - Customer support handler with system prompt
-- Running experiments with custom metrics + built-in `GalileoScorers.instruction_adherence`
+- Running experiments with custom metrics + built-in `SplunkAOEvaluators.instruction_adherence`
 
 ### Lesson 2: Registered Metrics (`02_registered_metrics.ipynb`)
 **Creating org-wide reusable metrics**
@@ -85,7 +88,7 @@ Learn the difference between local and registered metrics:
 - **Local**: Rapid iteration, custom libraries, project-specific, version-controlled code
 
 **Key concepts:**
-- Creating metrics in Galileo Console UI
+- Creating metrics in Splunk AO console UI
 - Different function signature for registered metrics: `scorer_fn(*, step_object: LlmSpan, **kwargs)`
 - Step types: Session, Trace, LlmSpan, RetrieverSpan, ToolSpan, AgentSpan, WorkflowSpan
 - Using registered metrics by name in experiments: `metrics=["Response Word Count Lesson"]`
@@ -138,7 +141,7 @@ def aggregator_fn(scores: list[float]) -> dict[str, float]:
 
 ### LocalMetricConfig
 ```python
-from galileo.schema.metrics import LocalMetricConfig
+from splunk_ao.schema.metrics import LocalMetricConfig
 
 my_metric = LocalMetricConfig[float](
     name="My Custom Metric",
@@ -169,7 +172,7 @@ my_metric = LocalMetricConfig[float](
 After completing this module:
 
 1. ✅ Build local metrics with scorer and aggregator functions
-2. ✅ Create registered metrics in Galileo Console for team-wide use
+2. ✅ Create registered metrics in Splunk AO console for team-wide use
 3. ✅ Design composite metrics with safety gates
 4. ✅ Implement weighted scoring systems
 5. ✅ Choose between local vs registered metrics appropriately

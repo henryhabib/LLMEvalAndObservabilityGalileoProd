@@ -1,10 +1,12 @@
 # ============================================
-# LLM Eval & Observability with Galileo
+# LLM Eval & Observability with Splunk Agent Observability (formerly Galileo)
+# Requires Python 3.11+
 # Consolidated Requirements
 # ============================================
 
 # Core - Required for all lessons
-galileo[openai]>=1.0.0
+splunk-ao[openai]>=0.8.1
+openai-agents>=0.2.0  # OpenAI Agents SDK (6.2 lesson 4, 6.3 and 7.4 agent scripts)
 openai>=1.0.0
 python-dotenv>=1.0.0
 

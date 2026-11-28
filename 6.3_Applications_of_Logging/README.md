@@ -2,7 +2,7 @@
 
 ## Module Overview
 
-This module provides practical scripts to generate real logs in the Galileo dashboard, allowing you to practice navigating logs, analyzing traces, and understanding how different logging scenarios appear in the dashboard.
+This module provides practical scripts to generate real logs in the Splunk AO dashboard, allowing you to practice navigating logs, analyzing traces, and understanding how different logging scenarios appear in the dashboard.
 
 ---
 
@@ -36,7 +36,7 @@ python 01_simulated_llm_calls.py --runs 10 --error-rate 0.3
 ### 2. `02_real_agent_calls real.py`
 **Purpose**: Run REAL agent workflows with the OpenAI Agents SDK
 
-This script creates a real LLM-powered agent using the OpenAI Agents SDK with Galileo tracing:
+This script creates a real LLM-powered agent using the OpenAI Agents SDK with Splunk AO tracing:
 
 **Tools included**:
 - `get_price_of_bitcoin()`: Real API call to CoinGecko for live Bitcoin price
@@ -45,7 +45,7 @@ This script creates a real LLM-powered agent using the OpenAI Agents SDK with Ga
 
 **Agent Features**:
 - Agent handoffs to a ScienceExpert agent for science-related questions
-- Real OpenAI API calls with `GalileoTracingProcessor`
+- Real OpenAI API calls with `SplunkAOTracingProcessor`
 - Simulation capabilities for long latency, LLM errors, and tool errors
 
 **Usage**:
@@ -77,7 +77,7 @@ python 03_diverse_log_generator.py --calls 20 --min-tokens 50 --max-tokens 500
 
 **Key Features**:
 - Automatically selects question complexity based on token budget
-- Uses Galileo OpenAI wrapper for automatic logging
+- Uses Splunk AO OpenAI wrapper for automatic logging
 - Creates session and trace for each call
 
 ---
@@ -129,9 +129,12 @@ Ensure you have the following environment variables set:
 
 ```bash
 OPENAI_API_KEY=your-openai-key
-GALILEO_API_KEY=your-galileo-key
-GALILEO_PROJECT=your-project-name
-GALILEO_LOG_STREAM=6.3-applications  # or your preferred stream name
+SPLUNK_AO_API_KEY=your-splunk-ao-api-key
+SPLUNK_AO_CONSOLE_URL=https://your-console-url
+# Splunk Observability Cloud instead? Replace the two lines above with
+# SPLUNK_AO_REALM and SPLUNK_AO_O11Y_TOKEN (see the root .env.example)
+SPLUNK_AO_PROJECT=your-project-name
+SPLUNK_AO_AGENT_STREAM=6.3-applications  # or your preferred stream name
 ```
 
 ---

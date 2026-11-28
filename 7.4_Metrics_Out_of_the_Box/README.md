@@ -2,15 +2,15 @@
 
 ## Selection, Interpretation, and Debugging
 
-This module teaches you how to select, interpret, and debug Galileo's out-of-the-box metrics. You'll learn which metrics matter for different application types, how to interpret scores correctly, and how to drill into failures to understand what's going wrong.
+This module teaches you how to select, interpret, and debug Splunk AO's out-of-the-box metrics. You'll learn which metrics matter for different application types, how to interpret scores correctly, and how to drill into failures to understand what's going wrong.
 
 ---
 
 ## Prerequisites
 
-- Python 3.9+
+- Python 3.11+
 - OpenAI API key
-- Galileo API key and project
+- Splunk AO API key and project
 - Completed Module 7.3 (Running Experiments)
 - Basic understanding of LLM evaluation concepts
 
@@ -24,15 +24,18 @@ pip install -r requirements.txt
 Create a `.env` file with your credentials:
 ```
 OPENAI_API_KEY=your_openai_key
-GALILEO_API_KEY=your_galileo_key
-GALILEO_PROJECT=your_project_name
+SPLUNK_AO_API_KEY=your_splunk_ao_api_key
+SPLUNK_AO_CONSOLE_URL=https://your-console-url
+# Splunk Observability Cloud instead? Replace the two lines above with
+# SPLUNK_AO_REALM and SPLUNK_AO_O11Y_TOKEN (see the root .env.example)
+SPLUNK_AO_PROJECT=your_project_name
 ```
 
 ---
 
 ## Core Concept
 
-**Metrics** are quantitative measures that tell you how well your AI is performing. Galileo provides out-of-the-box metrics across multiple categories:
+**Metrics** are quantitative measures that tell you how well your AI is performing. Splunk AO provides out-of-the-box metrics across multiple categories:
 
 | Category | What It Measures | Example Metrics |
 |----------|------------------|-----------------|
@@ -62,7 +65,7 @@ Demonstrates response quality metrics through code experiments:
 **Key concepts:**
 - Creating separate GOOD and BAD datasets
 - Using different LLM handlers to control output quality
-- Running experiments with `GalileoScorers.completeness` and `GalileoScorers.ground_truth_adherence`
+- Running experiments with `SplunkAOEvaluators.completeness` and `SplunkAOEvaluators.ground_truth_adherence`
 
 ### Lesson 2: Safety & Compliance Metrics (`03_safety_compliance_metrics_code.ipynb`)
 **Detecting toxicity and prompt injection**
@@ -146,7 +149,7 @@ These examples are designed to show **clear contrast** so you can see metrics de
 After completing this module, you'll be able to:
 
 1. ✅ Select appropriate metrics based on your application type
-2. ✅ Run experiments with multiple metrics using `GalileoScorers`
+2. ✅ Run experiments with multiple metrics using `SplunkAOEvaluators`
 3. ✅ Interpret metric scores correctly (including what causes high vs low scores)
 4. ✅ Design GOOD/BAD experiment pairs to validate metric behavior
 5. ✅ Use response quality metrics for completeness and adherence
@@ -157,6 +160,6 @@ After completing this module, you'll be able to:
 
 ## Additional Resources
 
-- [Galileo Metrics Overview](https://v2docs.galileo.ai/concepts/metrics/overview)
-- [Metrics Comparison Table](https://v2docs.galileo.ai/concepts/metrics/metric-comparison)
-- [Configuring Metrics for Log Streams](https://v2docs.galileo.ai/concepts/logging/configure-metrics/configure-metrics)
+- [Splunk AO Metrics Overview](https://agent-observability-docs.splunk.com/concepts/evaluators/overview)
+- [Metrics Comparison Table](https://agent-observability-docs.splunk.com/concepts/evaluators/evaluator-comparison)
+- [Configuring Metrics for Agent Streams](https://agent-observability-docs.splunk.com/concepts/logging/configure-evaluators/configure-evaluators)

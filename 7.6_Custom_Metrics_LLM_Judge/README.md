@@ -8,9 +8,9 @@ This is one of the most important modules in the course. LLM-as-Judge metrics us
 
 ## Prerequisites
 
-- Python 3.9+
+- Python 3.11+
 - OpenAI API key
-- Galileo API key and project
+- Splunk AO API key and project
 - Completed Module 7.5 (Custom Metrics - Deterministic)
 - Understanding of prompt engineering basics
 
@@ -24,8 +24,11 @@ pip install -r requirements.txt
 Create a `.env` file:
 ```
 OPENAI_API_KEY=your_openai_key
-GALILEO_API_KEY=your_galileo_key
-GALILEO_PROJECT=your_project_name
+SPLUNK_AO_API_KEY=your_splunk_ao_api_key
+SPLUNK_AO_CONSOLE_URL=https://your-console-url
+# Splunk Observability Cloud instead? Replace the two lines above with
+# SPLUNK_AO_REALM and SPLUNK_AO_O11Y_TOKEN (see the root .env.example)
+SPLUNK_AO_PROJECT=your_project_name
 ```
 
 ---
@@ -60,7 +63,7 @@ GALILEO_PROJECT=your_project_name
 
 ## Output Types
 
-Galileo supports multiple output types for LLM-as-Judge metrics via `OutputTypeEnum`:
+Splunk AO supports multiple output types for LLM-as-Judge metrics via `OutputTypeEnum`:
 
 | Output Type | Description | Use Case |
 |-------------|-------------|----------|
@@ -75,15 +78,15 @@ Galileo supports multiple output types for LLM-as-Judge metrics via `OutputTypeE
 ## Lessons Overview
 
 ### Lesson 1: Creating LLM Judge Metrics (`01_creating_llm_judge_metrics.ipynb`)
-**Understanding LLM-as-Judge through the Galileo Console**
+**Understanding LLM-as-Judge through the Splunk AO console**
 
-A conceptual guide explaining how to create LLM-as-Judge metrics via the Galileo UI:
+A conceptual guide explaining how to create LLM-as-Judge metrics via the Splunk AO UI:
 
 **Key concepts covered:**
 - What is LLM-as-Judge: Using an LLM to evaluate another LLM's outputs
 - **Judge Prompt Anatomy**: Template variables (`{input}`, `{output}`, `{reference}`, `{target}`, `{context}`, `{tools}`) that let judges access evaluation data
 - **Output Types**: Boolean, Categorical, Discrete, Percentage, Count
-- **UI vs Code**: When to use Galileo Console vs Python SDK
+- **UI vs Code**: When to use Splunk AO console vs Python SDK
 
 **Best practices:**
 - Provide specific, measurable criteria
@@ -123,12 +126,12 @@ A comprehensive guide to writing judge prompts:
 ### Lesson 3: Creating LLM Judge Metrics in Code (`03_creating_llm_judge_metrics_in_code.ipynb`)
 **Building custom judges with the Python SDK**
 
-Learn to create LLM-as-Judge metrics programmatically using `create_custom_llm_metric`:
+Learn to create LLM-as-Judge metrics programmatically using `create_custom_llm_evaluator`:
 
 **Key imports:**
 ```python
-from galileo.resources.models import OutputTypeEnum
-from galileo.metrics import create_custom_llm_metric
+from splunk_ao.resources.models import OutputTypeEnum
+from splunk_ao.evaluators import create_custom_llm_evaluator
 ```
 
 **Five complete examples:**
@@ -155,7 +158,7 @@ from galileo.metrics import create_custom_llm_metric
 
 **SDK Function:**
 ```python
-create_custom_llm_metric(
+create_custom_llm_evaluator(
     name="My Metric Name",
     judge_prompt=judge_prompt_template,
     output_type=OutputTypeEnum.boolean,  # categorical, discrete, percentage, count
@@ -169,7 +172,7 @@ create_custom_llm_metric(
 
 ## 🖥️ Console Activities
 
-Several tasks happen in the Galileo Console:
+Several tasks happen in the Splunk AO console:
 
 | Task | Where |
 |------|-------|
@@ -182,7 +185,7 @@ Several tasks happen in the Galileo Console:
 
 ---
 
-## Key Galileo Features for LLM-as-Judge
+## Key Splunk AO Features for LLM-as-Judge
 
 1. **Output Type Selection** - Choose Boolean, Categorical, Discrete, Percentage, or Count
 2. **Number of Judges** - Run multiple LLM evaluations for reliability
@@ -218,9 +221,9 @@ Several tasks happen in the Galileo Console:
 
 ## Additional Resources
 
-- [How LLM-as-Judge is Calculated](https://v2docs.galileo.ai/concepts/metrics/how-llm-as-judge-metrics-are-calculated)
-- [Custom LLM Metrics UI](https://v2docs.galileo.ai/concepts/metrics/custom-metrics/custom-metrics-ui-llm)
-- [CLHF for Metric Improvement](https://v2docs.galileo.ai/concepts/metrics/custom-metrics/continuous-learning-via-human-feedback)
+- [How LLM-as-Judge is Calculated](https://agent-observability-docs.splunk.com/concepts/evaluators/how-llm-as-judge-evaluators-are-calculated)
+- [Custom LLM Metrics UI](https://agent-observability-docs.splunk.com/concepts/evaluators/custom-evaluators/custom-evaluators-ui-llm)
+- [CLHF for Metric Improvement](https://agent-observability-docs.splunk.com/concepts/evaluators/autotune-llm-as-a-judge-evaluators)
 
 ---
 
@@ -233,4 +236,4 @@ After completing this module, you'll be able to:
 3. ✅ Choose the right output type for your use case
 4. ✅ Design effective judge prompts with clear rubrics
 5. ✅ Build all five metric types: boolean, categorical, discrete, percentage, count
-6. ✅ Use `create_custom_llm_metric` SDK function
+6. ✅ Use `create_custom_llm_evaluator` SDK function
