@@ -71,7 +71,8 @@ Learn to run experiments using Python code:
 - Running experiments with **custom functions** (real application code)
 - Using inline datasets (not saved to Splunk AO)
 - Working with **ground truth** (expected outputs)
-- Using `SplunkAOEvaluators` for metrics: `instruction_adherence`, `correctness`, `completeness`, `ground_truth_adherence`
+- Using `SplunkAOEvaluators` for metrics: `instruction_adherence`, `correctness`, `ground_truth_adherence`
+  (`completeness` is a RAG evaluator, so it needs a retriever span; see 7.4)
 - Simulating "bad" results with low `max_tokens`
 - Using the Splunk AO OpenAI wrapper for automatic logging
 
@@ -127,8 +128,7 @@ results = run_experiment(
 ### Quality Thresholds
 ```python
 QUALITY_GATES = {
-    "completeness": 0.90,
-    "instruction_adherence": 0.85,
+    "instruction_adherence": 0.90,
     "correctness": 0.80,
 }
 ```

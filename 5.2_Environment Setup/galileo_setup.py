@@ -32,8 +32,8 @@ def main():
     
     print("\n📋 Environment check:")
     print(f"  OPENAI_API_KEY: {'✓ Set' if os.getenv('OPENAI_API_KEY') else '✗ Missing'}")
-    print(f"  SPLUNK_AO_PROJECT: {os.getenv('SPLUNK_AO_PROJECT', 'Not set')}")
-    print(f"  SPLUNK_AO_AGENT_STREAM: {os.getenv('SPLUNK_AO_AGENT_STREAM', 'Not set')}")
+    print(f"  SPLUNK_AO_PROJECT: {(os.getenv('SPLUNK_AO_PROJECT') or 'Not set')}")
+    print(f"  SPLUNK_AO_AGENT_STREAM: {(os.getenv('SPLUNK_AO_AGENT_STREAM') or 'Not set')}")
 
     # Splunk Agent Observability supports two deployment types. Set ONE of:
     #   On-premises / standalone: SPLUNK_AO_API_KEY + SPLUNK_AO_CONSOLE_URL
@@ -65,8 +65,8 @@ def main():
     # Step 3: Initialize Splunk AO Logger
     # ========================================
     logger = SplunkAOLogger(
-        project=os.getenv("SPLUNK_AO_PROJECT", "llm-monitoring-course"),
-        agent_stream=os.getenv("SPLUNK_AO_AGENT_STREAM", "environment-setup")
+        project=(os.getenv("SPLUNK_AO_PROJECT") or "llm-monitoring-course"),
+        agent_stream=(os.getenv("SPLUNK_AO_AGENT_STREAM") or "environment-setup")
     )
     print("✓ SplunkAOLogger initialized")
     
@@ -148,8 +148,8 @@ def main():
     print("✅ Environment Setup Complete!")
     print("=" * 50)
     print(f"\n📊 Check your Splunk AO dashboard:")
-    print(f"   Project: {os.getenv('SPLUNK_AO_PROJECT', 'llm-monitoring-course')}")
-    print(f"   Agent Stream: {os.getenv('SPLUNK_AO_AGENT_STREAM', 'environment-setup')}")
+    print(f"   Project: {(os.getenv('SPLUNK_AO_PROJECT') or 'llm-monitoring-course')}")
+    print(f"   Agent Stream: {(os.getenv('SPLUNK_AO_AGENT_STREAM') or 'environment-setup')}")
     print(f"   Session ID: {session_id}")
 
 

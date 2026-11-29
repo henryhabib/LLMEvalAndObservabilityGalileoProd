@@ -53,7 +53,8 @@ SPLUNK_AO_PROJECT=your_project_name
 Demonstrates response quality metrics through code experiments:
 
 **Metrics covered:**
-- **Completeness**: Whether all aspects of the query were addressed
+- **Completeness**: How much of the retrieved context the response covers. It is a RAG evaluator, so the
+  notebook logs a retriever span; without one, Completeness always scores 0
 - **Ground Truth Adherence**: How well the response matches expected output
 
 **Experiment Strategy:**

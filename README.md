@@ -18,6 +18,8 @@ A course repository for learning LLM observability, evaluation, and monitoring u
 > | **Metrics** (console) | **Evaluators** (console) |
 > | `GALILEO_API_KEY`, `GALILEO_PROJECT`, `GALILEO_LOG_STREAM` | `SPLUNK_AO_API_KEY` + `SPLUNK_AO_CONSOLE_URL` (or `SPLUNK_AO_REALM` + `SPLUNK_AO_O11Y_TOKEN`), `SPLUNK_AO_PROJECT`, `SPLUNK_AO_AGENT_STREAM` |
 >
+> **Full details:** see [MIGRATION.md](MIGRATION.md) for the motivation, every change, and troubleshooting.
+>
 > References: the [SDK migration guide](https://github.com/splunk/splunk-ao-python/blob/main/splunk-ao-migration-tool/README.md)
 > and the [quickstart](https://agent-observability-docs.splunk.com/getting-started/quickstart).
 
@@ -66,17 +68,32 @@ SPLUNK_AO_AGENT_STREAM=your_agent_stream_name
 ```env
 OPENAI_API_KEY=your_openai_key
 SPLUNK_AO_REALM=us1
-SPLUNK_AO_O11Y_TOKEN=your_access_token
+SPLUNK_AO_O11Y_TOKEN=your_ingest_token
+SPLUNK_AO_O11Y_API_TOKEN=your_api_token
 SPLUNK_AO_PROJECT=your_project_name
 SPLUNK_AO_AGENT_STREAM=your_agent_stream_name
 ```
 
 - **Realm:** user profile > **My Profile** > **Organizations**. It also appears in your URL, as in `app.<realm>.observability.splunkcloud.com`.
-- **Access token:** **Settings** > **Access tokens**. Creating one needs an Observability Cloud admin.
+- **Access tokens:** **Settings** > **Access tokens**. Creating them needs an Observability Cloud admin.
+  `SPLUNK_AO_O11Y_TOKEN` uploads traces and needs **ingest** scope; `SPLUNK_AO_O11Y_API_TOKEN` handles
+  projects, datasets and experiments and needs **API** scope. If they are swapped you get `401` errors
+  (see [Troubleshooting](MIGRATION.md#troubleshooting)).
 
 See [Find your organization keys](https://agent-observability-docs.splunk.com/references/faqs/find-keys) for screenshots.
 
-### 3. Verify Setup
+### 3. Connect an LLM provider (needed for Section 7 evaluators)
+
+LLM-based evaluators such as Correctness, Completeness, Instruction Adherence and your own
+LLM-as-a-judge evaluators only score experiments after Splunk AO has an LLM integration. Without it,
+experiments still run but those scores never appear, and `wait_for_metrics` in 7.3 times out.
+
+- **Splunk Observability Cloud:** main menu > **Agent Observability** > **Integrations** > **+ Add Integration**, choose OpenAI and paste your OpenAI API key.
+- **On-premises:** user profile (top right) > **Integrations** > **+ Add Integration**.
+
+See [Set up an LLM integration](https://agent-observability-docs.splunk.com/concepts/evaluators/overview#set-up-an-llm-or-decision-model-integration).
+
+### 4. Verify Setup
 
 ```bash
 python "5.2_Environment Setup/galileo_setup.py"

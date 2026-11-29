@@ -63,10 +63,13 @@ def run_llm_calls(
     """Run LLM calls with varied token counts."""
     
     client = OpenAI()
-    project = os.getenv("SPLUNK_AO_PROJECT", "llm-monitoring-course")
-    agent_stream = os.getenv("SPLUNK_AO_AGENT_STREAM", "diverse-logs")
+    project = (os.getenv("SPLUNK_AO_PROJECT") or "llm-monitoring-course")
+    agent_stream = (os.getenv("SPLUNK_AO_AGENT_STREAM") or "diverse-logs")
     
-    logger = SplunkAOLogger(project=project, agent_stream=agent_stream)
+    # The splunk_ao.openai client logs to the shared context logger,
+    # so point that logger at this Project and Agent Stream.
+    splunk_ao_context.init(project=project, agent_stream=agent_stream)
+    logger = splunk_ao_context.get_logger_instance()
     
     print(f"\n🚀 Running {num_calls} LLM calls")
     print(f"   Token range: {min_tokens} - {max_tokens}")
@@ -101,8 +104,11 @@ def run_llm_calls(
         latency_ms = (time.time() - start_time) * 1000
         
         output = response.choices[0].message.content
-        input_tokens = response.usage.prompt_tokens
-        output_tokens = response.usage.completion_tokens
+        # The splunk_ao.openai wrapper reports usage as input_tokens/output_tokens;
+        # the plain OpenAI client uses prompt_tokens/completion_tokens.
+        usage = response.usage
+        input_tokens = getattr(usage, "prompt_tokens", None) or getattr(usage, "input_tokens", 0)
+        output_tokens = getattr(usage, "completion_tokens", None) or getattr(usage, "output_tokens", 0)
         
         # Log to Splunk AO
         # logger.add_llm_span(

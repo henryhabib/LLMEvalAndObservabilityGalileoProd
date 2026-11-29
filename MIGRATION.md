@@ -1,0 +1,235 @@
+# Migrating this course from Galileo to Splunk Agent Observability
+
+Galileo was acquired by Splunk and is now **Splunk Agent Observability** (Splunk AO). The
+Python SDK was renamed from `galileo` to `splunk-ao`, the console moved, and the way you get
+credentials changed. The course videos still show the Galileo SDK and console, so the code
+in the videos no longer runs as-is.
+
+This repo has been migrated to `splunk-ao` **0.8.1** and every lesson was re-run against a live
+Splunk Observability Cloud account. This page explains what changed, why, and what you need
+to do differently from the videos.
+
+- [Quick synopsis: before and after](#quick-synopsis-before-and-after)
+- [Setting up your account and `.env`](#setting-up-your-account-and-env)
+- [SDK changes](#sdk-changes)
+- [Behaviour changes found while running the lessons](#behaviour-changes-found-while-running-the-lessons)
+- [Changes by lesson](#changes-by-lesson)
+- [Known issues not fixed here](#known-issues-not-fixed-here)
+- [Troubleshooting](#troubleshooting)
+- [How this was verified](#how-this-was-verified)
+- [References](#references)
+
+---
+
+## Quick synopsis: before and after
+
+| Area | Before (Galileo, as in the videos) | After (Splunk AO, this repo) |
+|---|---|---|
+| Install | `pip install "galileo[openai]"` | `pip install "splunk-ao[openai]"` |
+| Python | 3.9+ | **3.11+** |
+| Import | `from galileo import ...` | `from splunk_ao import ...` |
+| Logger | `GalileoLogger` | `SplunkAOLogger` |
+| Context / decorator | `galileo_context` | `splunk_ao_context` (`@log` is unchanged) |
+| OpenAI wrapper | `from galileo.openai import openai` | `from splunk_ao.openai import openai` |
+| OpenAI Agents SDK | `GalileoTracingProcessor` | `SplunkAOTracingProcessor` |
+| Built-in metrics | `GalileoScorers.correctness` | `SplunkAOEvaluators.correctness` |
+| Custom LLM metrics | `galileo.metrics.create_custom_llm_metric`, `delete_metric` | `splunk_ao.evaluators.create_custom_llm_evaluator`, `delete_evaluator` |
+| Log streams | `log_stream=`, "Log Streams" in the console | `agent_stream=`, "Agent Streams" |
+| Metrics (console) | "Metrics" | "Evaluators" |
+| Credentials | `GALILEO_API_KEY` | `SPLUNK_AO_API_KEY` + `SPLUNK_AO_CONSOLE_URL` (on-prem), **or** `SPLUNK_AO_REALM` + `SPLUNK_AO_O11Y_TOKEN` (+ `SPLUNK_AO_O11Y_API_TOKEN`) for Observability Cloud |
+| Routing | `GALILEO_PROJECT`, `GALILEO_LOG_STREAM` | `SPLUNK_AO_PROJECT`, `SPLUNK_AO_AGENT_STREAM` |
+| Sessions | `start_session(session_id=...)` | `start_session(name=...)` (`session_id` was removed) |
+| Sending data | `flush()` sends batched logs | Spans export in the background over OpenTelemetry. `flush()` drains the queue; short scripts should call `terminate()` before exiting |
+| Docs | `docs.galileo.ai`, `v2docs.galileo.ai` | `agent-observability-docs.splunk.com` |
+
+---
+
+## Setting up your account and `.env`
+
+Copy `.env.example` to `.env`. Splunk AO has two deployment types. Fill in **one** block only:
+if both are set, the SDK refuses to start.
+
+### Option A: on-premises / standalone Agent Observability
+
+```env
+SPLUNK_AO_API_KEY=...
+SPLUNK_AO_CONSOLE_URL=https://console.your-deployment.example.com
+```
+
+- **API key:** user menu (top right of the console) > **API keys** > **+ Create new key**.
+- **Console URL:** the address in your browser when you are signed in.
+
+### Option B: Splunk Observability Cloud (SaaS)
+
+```env
+SPLUNK_AO_REALM=us1
+SPLUNK_AO_O11Y_TOKEN=<ingest token>
+SPLUNK_AO_O11Y_API_TOKEN=<API token>
+```
+
+- **Realm:** user profile > **My Profile** > **Organizations** (also in your URL,
+  `app.<realm>.observability.splunkcloud.com`).
+- **Tokens:** **Settings** > **Access tokens** (needs an Observability Cloud admin).
+
+> **The two tokens do different jobs.** `SPLUNK_AO_O11Y_TOKEN` is used to **upload traces**
+> (OTLP ingest), so it must have **ingest** scope. `SPLUNK_AO_O11Y_API_TOKEN` is used for
+> everything else (projects, sessions, datasets, experiments), so it must have **API** scope.
+> One token with both scopes can go in `SPLUNK_AO_O11Y_TOKEN` alone. If they are swapped you
+> get `401` errors, and a failed upload does **not** raise an error in your script. See
+> [Troubleshooting](#troubleshooting).
+
+### Routing (optional)
+
+`SPLUNK_AO_PROJECT` and `SPLUNK_AO_AGENT_STREAM` are optional. Leave them blank and each
+lesson logs to its own project and agent stream (for example `llm-monitoring-course` /
+`lesson-01-manual-logging`). Setting them sends every lesson to the same place.
+
+### Connect an LLM provider (needed for Section 7)
+
+LLM-based evaluators (Correctness, Completeness, Instruction Adherence, Toxicity, your own
+LLM-as-a-judge evaluators) only score experiments after Splunk AO has an LLM integration.
+Without it, experiments run but those scores never appear.
+
+- **Observability Cloud:** main menu > **Agent Observability** > **Integrations** > **+ Add Integration** > OpenAI.
+- **On-premises:** user profile > **Integrations** > **+ Add Integration**.
+
+Then verify everything with:
+
+```bash
+python "5.2_Environment Setup/galileo_setup.py"
+```
+
+It reports which deployment type it detected and logs one trace.
+
+---
+
+## SDK changes
+
+These follow the official
+[migration guide](https://github.com/splunk/splunk-ao-python/blob/main/splunk-ao-migration-tool/README.md).
+That guide is partly out of date. Where it disagreed with the SDK's source code and
+changelog, the code won:
+
+- The guide says `splunk-ao` is not on PyPI yet. It is: `pip install splunk-ao` works.
+- The guide predates the two deployment types (API key + console URL, or realm + tokens).
+- Since 0.1.0 the SDK exports over OpenTelemetry. `flush()` no longer concludes anything, and
+  finite scripts should call `terminate()`.
+
+Mechanical renames applied across every `.py`, `.ipynb` and `.md` file:
+
+- `galileo` → `splunk_ao` in all imports; `galileo.metrics` → `splunk_ao.evaluators`.
+- `GalileoLogger`, `galileo_context`, `GalileoTracingProcessor`, `GalileoScorers` →
+  `SplunkAOLogger`, `splunk_ao_context`, `SplunkAOTracingProcessor`, `SplunkAOEvaluators`.
+- `create_custom_llm_metric` / `delete_metric` → `create_custom_llm_evaluator` / `delete_evaluator`.
+- `log_stream` → `agent_stream`; `GALILEO_*` → `SPLUNK_AO_*`.
+- Old documentation links point to their `agent-observability-docs.splunk.com` equivalents.
+
+`requirements.txt` now pins `splunk-ao[openai]>=0.8.1` and adds `openai-agents`, which three
+examples import but was never listed.
+
+---
+
+## Behaviour changes found while running the lessons
+
+Renames alone were not enough. Running each lesson against a real account turned up these:
+
+| Problem | Cause | Fix |
+|---|---|---|
+| `start_session(session_id=...)` raises `TypeError` | Parameter removed | Use `start_session(name=...)` |
+| Blank `SPLUNK_AO_PROJECT=` in `.env` gave an empty project name | `os.getenv(name, default)` returns `""` for a blank value | All lessons use `os.getenv(name) or default` |
+| `Session operations require a project and an agent stream` | Code called `splunk_ao_context.get_logger_instance()` or `SplunkAOTracingProcessor()` without configuring a project, relying on env vars | Call `splunk_ao_context.init(project=..., agent_stream=...)` first |
+| `Project ... does not exist` | `run_experiment` does not create the project | Experiment notebooks create their project if it is missing |
+| `get_experiment` raises `Exactly one of 'id' or 'name' must be provided` | It now needs the project | Pass `project_name=` |
+| Polling for scores timed out | Aggregate keys can carry the judge model, e.g. `average_completeness_gpt` instead of `average_completeness` | Match the key with or without a suffix |
+| Completeness always scored 0 | In Splunk AO, Completeness is a **RAG** evaluator: it measures coverage of retrieved context and needs a retriever span | 7.4/02 logs a retriever span; 7.3 switched to Instruction Adherence |
+| `Local metrics can only be used with a locally run experiment` | `LocalMetricConfig` metrics are not accepted on prompt-template experiments | 7.5/04 runs the experiment with `function=` |
+| `run_experiment() got an unexpected keyword argument 'name'` | The name is the first positional argument | Pass it positionally |
+| `'CompletionUsage' object has no attribute 'prompt_tokens'` | The `splunk_ao.openai` wrapper reports usage as `input_tokens` / `output_tokens` | Read either name |
+
+---
+
+## Changes by lesson
+
+| Lesson | What changed |
+|---|---|
+| **Root** | `README.md` setup rewritten for both deployment types, LLM integration step, "videos vs. this repo" table. `.env.example` documents both options. `requirements.txt` updated. |
+| **5.2** `galileo_setup.py` | Detects the deployment type and stops if none or both are set; `start_session(name=)`; `terminate()` at the end. |
+| **6.2** 01–03 | Renames and `start_session(name=)`. Cannot run yet: see [Known issues](#known-issues-not-fixed-here). |
+| **6.2** 04 | Renames; `splunk_ao_context.init(...)` in the setup cell. |
+| **6.3** 01, 03 | Configure the shared context logger instead of a second, project-less logger. 03 reads `input_tokens`/`output_tokens`. |
+| **6.3** 02, **7.4** 05 | `splunk_ao_context.init(...)` before `SplunkAOTracingProcessor()`. |
+| **7.2** 01–04 | Renames only. |
+| **7.3** 02 | Creates its project; uses the prompt it creates instead of a hard-coded prompt name from the original author's account; Completeness → Instruction Adherence. |
+| **7.3** 03, `experiment_utils.py` | Creates its project; `get_experiment(project_name=)`; suffix-tolerant score lookup that waits for scores to settle; quality gate is now `instruction_adherence >= 90%`. |
+| **7.4** 02 | Completeness is now measured properly: handlers retrieve a reference passage and log it with `@log(span_type="retriever")`. Prose explains that Completeness is a RAG evaluator. |
+| **7.4** 03, 04 | Create their project. |
+| **7.5** 01, 02 | Create their project. |
+| **7.5** 04 | Creates its project; composite-metric experiment runs with `function=` because local metrics need it. |
+| **7.6** 01 | Creates its project; reuses the dataset if it already exists, so the notebook can be re-run. |
+| **7.6** 03 | Creates its project; renamed evaluator functions. |
+
+---
+
+## Known issues not fixed here
+
+These were already broken before the migration, or need a step in the console:
+
+- **`6.2_Logging_an_Agent/agent_utils.py` is missing** from the repository, so 6.2 lessons
+  01–03 fail on import. It was never committed upstream.
+- **6.2/04 cell 12** (OpenAI Agents file search) uses an OpenAI vector store ID that only exists
+  in the original author's OpenAI account. Create your own vector store and replace the ID.
+- **7.5/02** needs the "Response Word Count Lesson" evaluator registered in the console first,
+  as the notebook explains.
+- **7.6/01** needs the `is_helpful_3` LLM-as-a-judge evaluator created in the console first, as
+  the notebook explains.
+- **Saved notebook outputs** were not regenerated, so some still show old Galileo output until
+  you re-run the notebook.
+
+---
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+|---|---|
+| `AmbiguousConfigurationError` | Both on-prem and Observability Cloud variables are set. Keep one block. |
+| `401` / `403` on `/projects` | The token used for API calls (`SPLUNK_AO_O11Y_API_TOKEN`, or `SPLUNK_AO_O11Y_TOKEN` if alone) lacks **API** scope. |
+| Sessions appear in the console but no traces | The ingest token (`SPLUNK_AO_O11Y_TOKEN`) lacks **ingest** scope. Upload failures only show as a log line: `Failed to export spans batch code: 401`. |
+| Experiments finish but LLM evaluator scores never appear | No LLM integration configured. See [Connect an LLM provider](#connect-an-llm-provider-needed-for-section-7). |
+| Completeness is always 0 | No retriever span in the trace. See lesson 7.4/02. |
+
+To see export errors in your own scripts:
+
+```python
+import logging
+logging.basicConfig(level=logging.INFO)
+logging.getLogger("splunk_ao.exporter").setLevel(logging.INFO)
+```
+
+---
+
+## How this was verified
+
+Everything was run with `splunk-ao` 0.8.1 on Python 3.12 against a Splunk Observability Cloud
+account with an OpenAI integration:
+
+- A static check imported every `splunk_ao` symbol used in the 34 scripts and notebooks
+  and matched every SDK call's keyword arguments against the installed SDK.
+- **Run successfully end to end:** 5.2 setup; 6.2/04 (except the vector-store cell); 6.3/01, 02,
+  03 (with small call counts); 7.2/01–04; 7.3/01–03; 7.4/02–05; 7.5/01 and 04; 7.6/02 and 03.
+- Trace uploads were checked for export errors. Evaluator scores were read back through the
+  SDK. For example, 7.4/02 Completeness scores 1.0 for GOOD and 0.0 for BAD; 7.3 Instruction
+  Adherence scores 0.75–1.0.
+- 7.5/02 and 7.6/01 run up to the cell that needs a console-created evaluator.
+
+---
+
+## References
+
+- [Splunk Agent Observability documentation](https://agent-observability-docs.splunk.com/)
+- [Quickstart: log your first trace](https://agent-observability-docs.splunk.com/getting-started/quickstart)
+- [Find your organization keys](https://agent-observability-docs.splunk.com/references/faqs/find-keys)
+- [Set up an LLM integration](https://agent-observability-docs.splunk.com/concepts/evaluators/overview#set-up-an-llm-or-decision-model-integration)
+- [Evaluators overview](https://agent-observability-docs.splunk.com/concepts/evaluators/overview)
+- [Completeness (RAG evaluator)](https://agent-observability-docs.splunk.com/concepts/evaluators/rag/generation-quality/completeness)
+- [Splunk AO Python SDK](https://github.com/splunk/splunk-ao-python) and its [CHANGELOG](https://github.com/splunk/splunk-ao-python/blob/main/CHANGELOG.md)
+- [Official `galileo` → `splunk-ao` migration guide](https://github.com/splunk/splunk-ao-python/blob/main/splunk-ao-migration-tool/README.md)

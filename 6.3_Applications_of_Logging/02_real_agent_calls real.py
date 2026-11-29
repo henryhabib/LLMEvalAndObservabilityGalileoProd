@@ -38,6 +38,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Splunk AO imports
+from splunk_ao import splunk_ao_context
 from splunk_ao.handlers.openai_agents import SplunkAOTracingProcessor
 
 # OpenAI Agents SDK imports
@@ -369,6 +370,11 @@ async def run_agent_calls(
         List of call results
     """
     # Set up Splunk AO tracing
+    # Tell Splunk AO where to log the agent traces (created if missing).
+    splunk_ao_context.init(
+        project=os.getenv("SPLUNK_AO_PROJECT") or "llm-monitoring-course",
+        agent_stream=os.getenv("SPLUNK_AO_AGENT_STREAM") or "6.3-real-agent-calls",
+    )
     set_trace_processors([SplunkAOTracingProcessor()])
     
     # Create agents

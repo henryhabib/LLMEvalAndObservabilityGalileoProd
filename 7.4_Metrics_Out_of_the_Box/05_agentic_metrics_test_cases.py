@@ -32,11 +32,17 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Splunk AO imports
+from splunk_ao import splunk_ao_context
 from splunk_ao.handlers.openai_agents import SplunkAOTracingProcessor
 
 # OpenAI Agents SDK imports
 from agents import Agent, Runner, function_tool, set_trace_processors
 
+# Tell Splunk AO where to log the agent traces (created if missing).
+splunk_ao_context.init(
+    project=os.getenv("SPLUNK_AO_PROJECT") or "llm-monitoring-course",
+    agent_stream=os.getenv("SPLUNK_AO_AGENT_STREAM") or "7.4-agentic-metrics",
+)
 set_trace_processors([SplunkAOTracingProcessor()])
 
 

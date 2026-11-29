@@ -387,7 +387,6 @@ QUALITY_THRESHOLDS = {
     "instruction_adherence": 0.90,
     "context_adherence": 0.80,
     "tone": 0.80,
-    "completeness": 0.85,
 }
 
 
@@ -467,13 +466,17 @@ def wait_for_experiment_results(
     from splunk_ao.experiments import get_experiment
     
     start_time = time.time()
+    last_results = None
     
     while True:
         elapsed = time.time() - start_time
         if elapsed > max_wait_seconds:
             raise TimeoutError(f"Experiment results not ready after {max_wait_seconds} seconds")
         
-        experiment = get_experiment(experiment_name=experiment_name)
+        experiment = get_experiment(
+            experiment_name=experiment_name,
+            project_name=(os.getenv("SPLUNK_AO_PROJECT") or "llm-experiments-course"),
+        )
         
         if experiment.aggregate_metrics:
             # Check if all required metrics are present
@@ -481,15 +484,20 @@ def wait_for_experiment_results(
             results = {}
             
             for metric in metric_names:
-                avg_key = f"average_{metric}"
-                if avg_key in experiment.aggregate_metrics:
+                # Splunk AO may suffix the key with the judge model, e.g. "average_completeness_gpt"
+                _agg = getattr(experiment.aggregate_metrics, "additional_properties", experiment.aggregate_metrics)
+                avg_key = next((k for k in _agg if k == f"average_{metric}" or k.startswith(f"average_{metric}_")), None)
+                if avg_key:
                     results[metric] = experiment.aggregate_metrics[avg_key]
                 else:
                     all_present = False
                     break
             
-            if all_present:
+            # Scores arrive row by row, so only return once the averages
+            # stop changing between two polls.
+            if all_present and results == last_results:
                 return results
+            last_results = results if all_present else None
         
         print(f"Waiting for metrics... ({int(elapsed)}s elapsed)")
         time.sleep(poll_interval)

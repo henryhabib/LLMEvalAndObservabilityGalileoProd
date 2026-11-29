@@ -60,15 +60,18 @@ def run_simulated_llm_calls(
         List of result dictionaries
     """
     # Initialize Splunk AO logger
-    logger = SplunkAOLogger(
-        project=os.getenv("SPLUNK_AO_PROJECT", "llm-monitoring-course"),
-        agent_stream=agent_stream or os.getenv("SPLUNK_AO_AGENT_STREAM", "6.3-simulated-llm-calls")
+    # Configure the shared context logger, so every get_logger_instance()
+    # call below logs to this Project and Agent Stream.
+    splunk_ao_context.init(
+        project=(os.getenv("SPLUNK_AO_PROJECT") or "llm-monitoring-course"),
+        agent_stream=agent_stream or (os.getenv("SPLUNK_AO_AGENT_STREAM") or "6.3-simulated-llm-calls")
     )
+    logger = splunk_ao_context.get_logger_instance()
     
     if verbose:
         print(f"\n🚀 Starting {num_runs} simulated LLM calls")
-        print(f"   Project: {os.getenv('SPLUNK_AO_PROJECT', 'llm-monitoring-course')}")
-        print(f"   Agent Stream: {agent_stream or os.getenv('SPLUNK_AO_AGENT_STREAM', '6.3-simulated-llm-calls')}")
+        print(f"   Project: {(os.getenv('SPLUNK_AO_PROJECT') or 'llm-monitoring-course')}")
+        print(f"   Agent Stream: {agent_stream or (os.getenv('SPLUNK_AO_AGENT_STREAM') or '6.3-simulated-llm-calls')}")
         print(f"   Error Rate: {error_rate*100:.0f}%")
         if spread_minutes > 0:
             print(f"   Spread Over: {spread_minutes} minutes")
