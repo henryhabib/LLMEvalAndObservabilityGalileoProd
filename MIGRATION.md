@@ -15,8 +15,9 @@ to do differently from the videos.
 - [Behaviour changes found while running the lessons](#behaviour-changes-found-while-running-the-lessons)
 - [Evaluators (formerly Metrics)](#evaluators-formerly-metrics)
 - [Why your results will differ from the videos](#why-your-results-will-differ-from-the-videos)
+- [Sample output](#sample-output)
 - [Changes by lesson](#changes-by-lesson)
-- [Known issues not fixed here](#known-issues-not-fixed-here)
+- [Problems in the original repo](#problems-in-the-original-repo)
 - [Troubleshooting](#troubleshooting)
 - [How this was verified](#how-this-was-verified)
 - [References](#references)
@@ -253,14 +254,80 @@ everything scores 0, check [Troubleshooting](#troubleshooting) first.
 
 ---
 
+## Sample output
+
+The notebooks are committed **without saved outputs**. The old outputs came from the Galileo
+SDK, contradicted the updated code, and included IDs from the original author's account. Below
+are a few examples from a real run on Splunk AO 0.8.1 instead, so you know roughly what to
+expect. Session IDs and timestamps are shortened, and your numbers will differ.
+
+**5.2 setup script** (Observability Cloud):
+
+```text
+📋 Environment check:
+  OPENAI_API_KEY: ✓ Set
+  SPLUNK_AO_PROJECT: Not set
+  SPLUNK_AO_AGENT_STREAM: Not set
+  Deployment: Splunk Observability Cloud (SPLUNK_AO_REALM, SPLUNK_AO_O11Y_TOKEN set)
+
+✓ OpenAI client initialized
+✓ SplunkAOLogger initialized
+
+📝 Session started: session_xxxxxxxx
+✓ Trace started for question: 'What is Splunk AO in the context of LLM observability?'
+✓ LLM span added to trace
+✓ Trace concluded
+✓ Logs flushed to Splunk AO
+
+✅ Environment Setup Complete!
+   Project: llm-monitoring-course
+   Agent Stream: environment-setup
+```
+
+With on-premises credentials the deployment line reads
+`Deployment: on-premises / standalone (SPLUNK_AO_API_KEY, SPLUNK_AO_CONSOLE_URL set)`.
+
+**7.3/03 unit-test experiment** (quality gate on Instruction Adherence):
+
+```text
+✅ Experiment completed: unit-test-customer-support_<timestamp>
+
+✅ Metrics received!
+  instruction_adherence: 100.00%
+
+Quality Gate Results:
+  instruction_adherence: 100.00% (threshold: 90.00%) ✅ PASS
+✅ ALL QUALITY GATES PASSED
+```
+
+Across our runs this scored between 75% and 100%. A run below 90% raises an
+`AssertionError` in the last cell, which is the lesson's demonstration of a failing gate.
+
+**7.4/02 response quality** (scores read back after the experiments finished):
+
+| Experiment | Completeness | Ground Truth Adherence (per row) |
+|---|---|---|
+| GOOD (full answers, correct expected outputs) | 1.0 | 0, 0, 1, 1 |
+| BAD (15-token answers, wrong expected outputs) | 0.0 | 0, 0, 0, 0 |
+
+Each LLM-judged row also has an explanation. A Ground Truth Adherence rationale from the GOOD
+run, shortened:
+
+> The output gives the same core explanation as the reference: seasons are caused by Earth's
+> axial tilt … It also adds extra detail about equinoxes and daylight length, but those
+> additions are consistent with the reference … Overall, the meaning is preserved.
+
+---
+
 ## Changes by lesson
 
 | Lesson | What changed |
 |---|---|
 | **Root** | `README.md` setup rewritten for both deployment types, LLM integration step, "videos vs. this repo" table. `.env.example` documents both options. `requirements.txt` updated. |
 | **5.2** `galileo_setup.py` | Detects the deployment type and stops if none or both are set; `start_session(name=)`; `terminate()` at the end. |
-| **6.2** 01–03 | Renames and `start_session(name=)`. Cannot run yet: see [Known issues](#known-issues-not-fixed-here). |
-| **6.2** 04 | Renames; `splunk_ao_context.init(...)` in the setup cell. |
+| **6.2** 01–02 | Renames and `start_session(name=)`; the missing `agent_utils.py` was rebuilt. |
+| **6.2** 03 | Configures the shared context logger that `@log` writes to, instead of an unused separate logger. |
+| **6.2** 04 | Renames; `splunk_ao_context.init(...)` in the setup cell; the file-search cell creates or reuses its own vector store. |
 | **6.3** 01, 03 | Configure the shared context logger instead of a second, project-less logger. 03 reads `input_tokens`/`output_tokens`. |
 | **6.3** 02, **7.4** 05 | `splunk_ao_context.init(...)` before `SplunkAOTracingProcessor()`. |
 | **7.2** 01–04 | Renames only. |
@@ -275,20 +342,30 @@ everything scores 0, check [Troubleshooting](#troubleshooting) first.
 
 ---
 
-## Known issues not fixed here
+## Problems in the original repo
 
-These were already broken before the migration, or need a step in the console:
+These were broken before the migration. All but the console steps are now fixed:
 
-- **`6.2_Logging_an_Agent/agent_utils.py` is missing** from the repository, so 6.2 lessons
-  01–03 fail on import. It was never committed upstream.
-- **6.2/04 cell 12** (OpenAI Agents file search) uses an OpenAI vector store ID that only exists
-  in the original author's OpenAI account. Create your own vector store and replace the ID.
+- **Fixed: `6.2_Logging_an_Agent/agent_utils.py` was missing.** It was never committed
+  upstream, so 6.2 lessons 01–03 failed on import. It has been rebuilt from how the notebooks
+  use it: sample questions and documents, `generate_session_id`, `get_random_question` and three
+  small example tools (`get_openai_tools_schema`, `execute_tool`). It is not the author's
+  original file.
+- **Fixed: 6.2/04 cell 12** (OpenAI Agents file search) used an OpenAI vector store ID from the
+  original author's OpenAI account. The cell now creates a small vector store named
+  `splunk-ao-course-us-constitution` in *your* OpenAI account on first run, with a short
+  public-domain excerpt of the US Constitution, and reuses it afterwards. It uses a few KB of
+  OpenAI file storage; delete it from the OpenAI dashboard when you finish the course.
+- **Fixed: saved notebook outputs were out of date.** They came from the Galileo SDK and
+  included IDs from the original author's account, so they have been cleared. See
+  [Sample output](#sample-output) for what a run looks like now.
+
+Still needing a step in the console, by design (that is what these lessons teach):
+
 - **7.5/02** needs the "Response Word Count Lesson" evaluator registered in the console first,
   as the notebook explains.
 - **7.6/01** needs the `is_helpful_3` LLM-as-a-judge evaluator created in the console first, as
   the notebook explains.
-- **Saved notebook outputs** were not regenerated, so some still show old Galileo output until
-  you re-run the notebook.
 
 ---
 
@@ -301,6 +378,7 @@ These were already broken before the migration, or need a step in the console:
 | Sessions appear in the console but no traces | The ingest token (`SPLUNK_AO_O11Y_TOKEN`) lacks **ingest** scope. Upload failures only show as a log line: `Failed to export spans batch code: 401`. |
 | Experiments finish but LLM evaluator scores never appear | No LLM integration configured. See [Connect an LLM provider](#connect-an-llm-provider-needed-for-section-7). |
 | Completeness is always 0 | No retriever span in the trace. See lesson 7.4/02. |
+| A cell hangs on `start_session` or another SDK call | Occasionally a request to Splunk AO does not return. Interrupt the kernel and run the cell again. |
 | Scores differ from the video or the notebook's expected values | Expected. See [Why your results will differ](#why-your-results-will-differ-from-the-videos). |
 | `wait_for_metrics` times out although scores show in the console | The summary key has a suffix (`average_completeness_gpt`), or that evaluator is only scored per row. |
 
@@ -321,7 +399,7 @@ account with an OpenAI integration:
 
 - A static check imported every `splunk_ao` symbol used in the 34 scripts and notebooks
   and matched every SDK call's keyword arguments against the installed SDK.
-- **Run successfully end to end:** 5.2 setup; 6.2/04 (except the vector-store cell); 6.3/01, 02,
+- **Run successfully end to end:** 5.2 setup; 6.2/01–04; 6.3/01, 02,
   03 (with small call counts); 7.2/01–04; 7.3/01–03; 7.4/02–05; 7.5/01 and 04; 7.6/02 and 03.
 - Trace uploads were checked for export errors. Evaluator scores were read back through the
   SDK. For example, 7.4/02 Completeness scores 1.0 for GOOD and 0.0 for BAD; 7.3 Instruction
