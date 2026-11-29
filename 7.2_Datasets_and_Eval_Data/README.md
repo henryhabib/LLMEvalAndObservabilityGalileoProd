@@ -1,12 +1,12 @@
 # 7.2 Datasets and Structuring Eval Data
 
-This section teaches you how to create, structure, and manage evaluation datasets in Galileo. By the end, you'll understand the different ways to create datasets, how to design schemas for various app types, how to use metadata effectively, and how to work with version history.
+This section teaches you how to create, structure, and manage evaluation datasets in Splunk AO. By the end, you'll understand the different ways to create datasets, how to design schemas for various app types, how to use metadata effectively, and how to work with version history.
 
 ## Prerequisites
 
-- Python 3.9+
+- Python 3.11+
 - OpenAI API key (for some examples)
-- Galileo API key and project
+- Splunk AO API key and project
 
 ## Setup
 
@@ -18,13 +18,16 @@ pip install -r requirements.txt
 Create a `.env` file with your credentials:
 ```
 OPENAI_API_KEY=your_openai_key
-GALILEO_API_KEY=your_galileo_key
-GALILEO_PROJECT=your_project_name
+SPLUNK_AO_API_KEY=your_splunk_ao_api_key
+SPLUNK_AO_CONSOLE_URL=https://your-console-url
+# Splunk Observability Cloud instead? Replace the two lines above with
+# SPLUNK_AO_REALM and SPLUNK_AO_O11Y_TOKEN (see the root .env.example)
+SPLUNK_AO_PROJECT=your_project_name
 ```
 
 ## Core Concept
 
-A **dataset** in Galileo is your source of truth for evaluations. Each row contains:
+A **dataset** in Splunk AO is your source of truth for evaluations. Each row contains:
 - **Input**: What goes into your LLM app (text, JSON, structured prompts)
 - **Output** (Reference Output): The expected or "ground truth" response
 - **Metadata**: Additional fields for slicing and analysis
@@ -67,7 +70,7 @@ Metadata is your secret weapon for understanding failures:
 **Dataset versioning for regression testing**
 
 Datasets evolve. Versions help you track changes:
-- How Galileo handles dataset versions automatically
+- How Splunk AO handles dataset versions automatically
 - Creating initial datasets (Version 1)
 - Adding rows to datasets to create new versions
 - Using `dataset.add_rows()` for updates

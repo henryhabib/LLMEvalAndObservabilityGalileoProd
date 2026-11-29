@@ -2,7 +2,7 @@
 Dataset Utilities for Module 7.2
 
 Helper functions for creating, manipulating, and demonstrating
-dataset operations with Galileo.
+dataset operations with Splunk AO.
 """
 
 import os
@@ -129,15 +129,15 @@ CLASSIFICATION_TEMPLATES = [
 
 RAG_TEMPLATES = [
     {
-        "input": "What is Galileo's approach to LLM observability?",
-        "context": "Galileo provides comprehensive LLM observability through logging, metrics, and experiments. The platform supports manual and automatic logging, various span types for different operations, and integrates with major LLM providers.",
-        "output": "Galileo provides LLM observability through comprehensive logging (manual and automatic), metrics collection, and an experiments framework. It supports various span types and integrates with major LLM providers.",
+        "input": "What is Splunk AO's approach to LLM observability?",
+        "context": "Splunk AO provides comprehensive LLM observability through logging, metrics, and experiments. The platform supports manual and automatic logging, various span types for different operations, and integrates with major LLM providers.",
+        "output": "Splunk AO provides LLM observability through comprehensive logging (manual and automatic), metrics collection, and an experiments framework. It supports various span types and integrates with major LLM providers.",
         "metadata": {"domain": "product", "has_context": True}
     },
     {
-        "input": "How do I create a dataset in Galileo?",
-        "context": "Datasets in Galileo can be created via the Console UI or programmatically through the SDK. The Console is best for small datasets and quick edits, while the SDK is better for bulk operations and automation.",
-        "output": "You can create datasets in Galileo either through the Console UI (best for small datasets and quick edits) or programmatically via the SDK (better for bulk operations and automation).",
+        "input": "How do I create a dataset in Splunk AO?",
+        "context": "Datasets in Splunk AO can be created via the Console UI or programmatically through the SDK. The Console is best for small datasets and quick edits, while the SDK is better for bulk operations and automation.",
+        "output": "You can create datasets in Splunk AO either through the Console UI (best for small datasets and quick edits) or programmatically via the SDK (better for bulk operations and automation).",
         "metadata": {"domain": "product", "has_context": True}
     }
 ]

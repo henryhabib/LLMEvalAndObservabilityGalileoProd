@@ -1,14 +1,20 @@
 # 7.3 Running Experiments
 
-This module teaches you how to run experiments in Galileo to evaluate and iterate on your LLM applications. You'll learn to experiment in the playground for rapid iteration, run experiments programmatically for automation, and integrate experiments into unit tests for quality gates.
+This module teaches you how to run experiments in Splunk AO to evaluate and iterate on your LLM applications. You'll learn to experiment in the playground for rapid iteration, run experiments programmatically for automation, and integrate experiments into unit tests for quality gates.
+
+> **Splunk AO note:** "Metrics" are called **evaluators** in Splunk Agent Observability, and
+> LLM-based evaluators need an LLM integration (see the root README). Scores will not match the
+> videos exactly: judge models and some definitions changed. See
+> [Evaluators](../MIGRATION.md#evaluators-formerly-metrics) and
+> [Why your results will differ](../MIGRATION.md#why-your-results-will-differ-from-the-videos).
 
 ## Prerequisites
 
-- Python 3.9+
+- Python 3.11+
 - OpenAI API key
-- Galileo API key and project
+- Splunk AO API key and project
 - Completed Module 7.2 (Datasets)
-- A dataset created in Galileo (we'll also create one in this module)
+- A dataset created in Splunk AO (we'll also create one in this module)
 
 ## Setup
 
@@ -20,13 +26,16 @@ pip install -r requirements.txt
 Create a `.env` file with your credentials:
 ```
 OPENAI_API_KEY=your_openai_key
-GALILEO_API_KEY=your_galileo_key
-GALILEO_PROJECT=llm-experiments-course
+SPLUNK_AO_API_KEY=your_splunk_ao_api_key
+SPLUNK_AO_CONSOLE_URL=https://your-console-url
+# Splunk Observability Cloud instead? Replace the two lines above with
+# SPLUNK_AO_REALM and SPLUNK_AO_O11Y_TOKEN (see the root .env.example)
+SPLUNK_AO_PROJECT=llm-experiments-course
 ```
 
 ## Core Concept
 
-An **experiment** in Galileo runs your prompts (or application code) over a dataset, scores the outputs with metrics, and lets you compare results. Experiments are the core of evaluation-driven development.
+An **experiment** in Splunk AO runs your prompts (or application code) over a dataset, scores the outputs with metrics, and lets you compare results. Experiments are the core of evaluation-driven development.
 
 **The Experiment Flow:**
 ```
@@ -38,11 +47,11 @@ Dataset (inputs) → Prompt/Code → LLM → Outputs → Metrics → Results
 ## Lessons Overview
 
 ### Lesson 1: Playground Experiments (`01_playground_experiments.ipynb`)
-**Quick iteration in the Galileo Console**
+**Quick iteration in the Splunk AO console**
 
-Learn to run experiments in the Galileo Playground UI:
-- **Step 1**: Prepare your dataset in code, upload to Galileo
-- **Step 2**: Open Galileo Playground, select model (GPT-4o), configure temperature
+Learn to run experiments in the Splunk AO Playground UI:
+- **Step 1**: Prepare your dataset in code, upload to Splunk AO
+- **Step 2**: Open Splunk AO Playground, select model (GPT-4o), configure temperature
 - **Step 3**: Enter system and user prompts with `{{ input }}` variables
 - **Step 4**: Connect your dataset, verify variable mapping
 - **Step 5**: Add evaluation metrics (Instruction Adherence, Correctness)
@@ -66,11 +75,12 @@ Learn to run experiments using Python code:
 - Creating and using prompt templates with `create_prompt()`
 - Running experiments with prompt templates
 - Running experiments with **custom functions** (real application code)
-- Using inline datasets (not saved to Galileo)
+- Using inline datasets (not saved to Splunk AO)
 - Working with **ground truth** (expected outputs)
-- Using `GalileoScorers` for metrics: `instruction_adherence`, `correctness`, `completeness`, `ground_truth_adherence`
+- Using `SplunkAOEvaluators` for metrics: `instruction_adherence`, `correctness`, `ground_truth_adherence`
+  (`completeness` is a RAG evaluator, so it needs a retriever span; see 7.4)
 - Simulating "bad" results with low `max_tokens`
-- Using the Galileo OpenAI wrapper for automatic logging
+- Using the Splunk AO OpenAI wrapper for automatic logging
 
 ### Lesson 3: Unit Test Experiments (`03_unit_test_experiments.ipynb`)
 **Quality gates before merge/deploy**
@@ -116,7 +126,7 @@ results = run_experiment(
     "experiment-name",           # Unique experiment name
     dataset=...,                 # Your dataset (saved or inline)
     prompt_template=...,         # OR function=...  
-    metrics=[...],               # What to measure (GalileoScorers)
+    metrics=[...],               # What to measure (SplunkAOEvaluators)
     project="my-project"         # Where to log
 )
 ```
@@ -124,8 +134,7 @@ results = run_experiment(
 ### Quality Thresholds
 ```python
 QUALITY_GATES = {
-    "completeness": 0.90,
-    "instruction_adherence": 0.85,
+    "instruction_adherence": 0.90,
     "correctness": 0.80,
 }
 ```
