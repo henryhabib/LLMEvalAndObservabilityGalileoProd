@@ -13,6 +13,8 @@ to do differently from the videos.
 - [Setting up your account and `.env`](#setting-up-your-account-and-env)
 - [SDK changes](#sdk-changes)
 - [Behaviour changes found while running the lessons](#behaviour-changes-found-while-running-the-lessons)
+- [Evaluators (formerly Metrics)](#evaluators-formerly-metrics)
+- [Why your results will differ from the videos](#why-your-results-will-differ-from-the-videos)
 - [Changes by lesson](#changes-by-lesson)
 - [Known issues not fixed here](#known-issues-not-fixed-here)
 - [Troubleshooting](#troubleshooting)
@@ -148,6 +150,109 @@ Renames alone were not enough. Running each lesson against a real account turned
 
 ---
 
+## Evaluators (formerly Metrics)
+
+Section 7 of the course is about metrics. In Splunk AO they are called **evaluators**, and
+they behave differently in a few ways that matter for the lessons.
+
+### Names in code and in the console
+
+| Course term (Galileo) | Splunk AO term | In code |
+|---|---|---|
+| Metric | Evaluator | `splunk_ao.evaluators` |
+| Out-of-the-box metric | Out-of-the-box evaluator | `SplunkAOEvaluators.<name>`, e.g. `SplunkAOEvaluators.correctness` |
+| Custom LLM metric (LLM-as-a-judge) | Custom LLM evaluator | `create_custom_llm_evaluator(...)` |
+| Registered code metric | Custom code evaluator (created in the console) | registered by name, then referenced as a string |
+| Local metric | Local evaluator | `LocalMetricConfig(name=..., scorer_fn=...)` (class name unchanged) |
+| Composite metric | Composite evaluator | |
+| CLHF (continuous learning from human feedback) | Autotune | |
+
+`LocalMetricConfig`, `MetricSpec` and the `metrics=` argument of `run_experiment` kept their
+old names. Don't rename every "metric" to "evaluator".
+
+### What each evaluator needs
+
+| Evaluator | Category | Needs | Used in |
+|---|---|---|---|
+| Correctness | Response quality | LLM integration | 7.3 |
+| Instruction Adherence | Response quality | LLM integration; a system prompt with instructions | 7.3 |
+| Ground Truth Adherence | Response quality | LLM integration; an `output` (expected answer) column in the dataset | 7.4/02 |
+| **Completeness** | **RAG** | LLM integration; a **retriever span** in the trace | 7.4/02 |
+| Context Adherence, Chunk Relevance, Context Relevance | RAG | LLM integration; a retriever span | |
+| Toxicity, Prompt Injection, PII, Sexism | Safety and compliance | LLM integration | 7.4/03 |
+| Tone | Expression and readability | LLM integration | 7.4/04 |
+| Tool Selection Quality, Action Completion, Agent Efficiency | Agentic | LLM integration; tool and agent spans | 7.4/05 |
+| Local evaluators | Custom | An experiment run with `function=`, not a prompt template | 7.5 |
+| Custom LLM evaluators | Custom | LLM integration | 7.6 |
+
+Most out-of-the-box evaluators also have a **Luna** variant, such as
+`SplunkAOEvaluators.completeness_luna`. Luna variants use Splunk AO's own small evaluation
+models instead of your LLM provider. See [Luna](https://agent-observability-docs.splunk.com/concepts/luna/luna).
+
+> **Completeness changed meaning.** The videos present Completeness as "did the answer address
+> every part of the question". In Splunk AO it is a RAG evaluator: it measures how much of the
+> *retrieved context* the answer covers. With no retriever span it always scores 0. Lesson
+> 7.4/02 now logs a retriever span so the GOOD/BAD comparison still works, and 7.3 uses
+> Instruction Adherence instead.
+
+### How LLM-based evaluators score
+
+- **Several judges.** By default an LLM-based evaluator asks the judge model 3 times and
+  averages the answers. A single row can therefore score 0, 0.33, 0.67 or 1.0, and an
+  experiment's average is the mean of those.
+- **The judge model is chosen by Splunk AO.** In our runs Ground Truth Adherence was judged by
+  `gpt-5.4-mini`. Custom LLM evaluators default to `gpt-4.1-mini` with 3 judges
+  (`create_custom_llm_evaluator(model_name=..., num_judges=...)`).
+- **Scores take time.** They are calculated after the experiment finishes, usually within a
+  minute. Code that waits for them should poll until the values stop changing, as
+  `wait_for_metrics` in 7.3 does.
+- **Result keys can carry a suffix.** An experiment's summary may store a score as
+  `average_completeness_gpt` or `average_toxicity_gpt` rather than `average_completeness`.
+  Match on the prefix.
+- **Not every score is in the summary.** In our runs Ground Truth Adherence appeared on each
+  row but not in the experiment's summary scores. Check the rows in the console.
+- **Explanations are available.** Each scored row has a rationale from the judge, shown in
+  the console and returned by the SDK (`splunk_ao.search.get_traces`, `metric_info`).
+
+### Custom LLM evaluators (7.6)
+
+`create_custom_llm_evaluator` takes the same ideas as the old `create_custom_llm_metric`:
+`name`, `user_prompt`, `node_level` (`StepType.llm`, `StepType.trace`, ...), `output_type`,
+`model_name`, `num_judges`, `cot_enabled`, `description`, `tags` and `ground_truth`. Output types
+include `boolean`, `categorical`, `discrete`, `percentage`, `count` and `freeform`.
+
+New since Galileo: **decision evaluators** (`create_decision_evaluator`) ask one typed
+question and return a probability for each answer option. They use a decision model rather
+than an LLM judge. See
+[custom decision-model evaluators](https://agent-observability-docs.splunk.com/concepts/evaluators/custom-evaluators/custom-decision-model-evaluators).
+
+---
+
+## Why your results will differ from the videos
+
+Treat the numbers in the videos, in saved notebook outputs and in the "Expected results"
+tables as **examples, not targets**. Your scores will differ, for several reasons:
+
+- **Different judge models.** Galileo's evaluators were judged by the models available when
+  the course was recorded. Splunk AO uses newer models (see above), which can be stricter or
+  more lenient.
+- **Changed definitions.** Some evaluators were redefined or recategorised in the move.
+  Completeness is the clearest case: it is now a RAG evaluator.
+- **LLM output varies.** The application under test (`gpt-4o-mini` in most lessons) gives
+  different answers on each run, and the judges are LLMs too.
+- **Several judges average out.** With 3 judges, small datasets jump in steps of a third,
+  so a 4-row experiment can move noticeably between runs.
+- **Different accounts.** Projects, datasets and experiment names include timestamps, and IDs
+  and console URLs are specific to your account.
+- **The console looks different.** Menus, page names ("Agent Streams", "Evaluators") and
+  layouts differ from the Galileo console in the videos. The ideas are the same.
+
+What should hold is the **direction** of each comparison, for example GOOD beating BAD in
+7.4/02 (verified: Completeness 1.0 vs 0.0). If a comparison comes out the wrong way round, or
+everything scores 0, check [Troubleshooting](#troubleshooting) first.
+
+---
+
 ## Changes by lesson
 
 | Lesson | What changed |
@@ -196,6 +301,8 @@ These were already broken before the migration, or need a step in the console:
 | Sessions appear in the console but no traces | The ingest token (`SPLUNK_AO_O11Y_TOKEN`) lacks **ingest** scope. Upload failures only show as a log line: `Failed to export spans batch code: 401`. |
 | Experiments finish but LLM evaluator scores never appear | No LLM integration configured. See [Connect an LLM provider](#connect-an-llm-provider-needed-for-section-7). |
 | Completeness is always 0 | No retriever span in the trace. See lesson 7.4/02. |
+| Scores differ from the video or the notebook's expected values | Expected. See [Why your results will differ](#why-your-results-will-differ-from-the-videos). |
+| `wait_for_metrics` times out although scores show in the console | The summary key has a suffix (`average_completeness_gpt`), or that evaluator is only scored per row. |
 
 To see export errors in your own scripts:
 
@@ -231,5 +338,11 @@ account with an OpenAI integration:
 - [Set up an LLM integration](https://agent-observability-docs.splunk.com/concepts/evaluators/overview#set-up-an-llm-or-decision-model-integration)
 - [Evaluators overview](https://agent-observability-docs.splunk.com/concepts/evaluators/overview)
 - [Completeness (RAG evaluator)](https://agent-observability-docs.splunk.com/concepts/evaluators/rag/generation-quality/completeness)
+- [Out-of-the-box evaluator categories](https://agent-observability-docs.splunk.com/concepts/evaluators/ootb-evaluator-categories)
+- [How LLM-as-a-judge evaluators are calculated](https://agent-observability-docs.splunk.com/concepts/evaluators/how-llm-as-judge-evaluators-are-calculated)
+- [Custom LLM evaluators in the console](https://agent-observability-docs.splunk.com/concepts/evaluators/custom-evaluators/custom-evaluators-ui-llm) and [code evaluators](https://agent-observability-docs.splunk.com/concepts/evaluators/custom-evaluators/custom-evaluators-ui-code)
+- [Local evaluators](https://agent-observability-docs.splunk.com/how-to-guides/evaluators/create-local-evaluator/create-local-evaluator)
+- [Autotune (formerly CLHF)](https://agent-observability-docs.splunk.com/concepts/evaluators/autotune-llm-as-a-judge-evaluators)
+- [Luna evaluation models](https://agent-observability-docs.splunk.com/concepts/luna/luna)
 - [Splunk AO Python SDK](https://github.com/splunk/splunk-ao-python) and its [CHANGELOG](https://github.com/splunk/splunk-ao-python/blob/main/CHANGELOG.md)
 - [Official `galileo` → `splunk-ao` migration guide](https://github.com/splunk/splunk-ao-python/blob/main/splunk-ao-migration-tool/README.md)

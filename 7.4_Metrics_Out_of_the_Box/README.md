@@ -2,6 +2,12 @@
 
 ## Selection, Interpretation, and Debugging
 
+> **Splunk AO note:** "Metrics" are called **evaluators** in Splunk Agent Observability, and
+> LLM-based evaluators need an LLM integration (see the root README). Scores will not match the
+> videos exactly: judge models and some definitions changed. See
+> [Evaluators](../MIGRATION.md#evaluators-formerly-metrics) and
+> [Why your results will differ](../MIGRATION.md#why-your-results-will-differ-from-the-videos).
+
 This module teaches you how to select, interpret, and debug Splunk AO's out-of-the-box metrics. You'll learn which metrics matter for different application types, how to interpret scores correctly, and how to drill into failures to understand what's going wrong.
 
 ---

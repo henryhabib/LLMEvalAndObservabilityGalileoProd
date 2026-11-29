@@ -20,6 +20,9 @@ A course repository for learning LLM observability, evaluation, and monitoring u
 >
 > **Full details:** see [MIGRATION.md](MIGRATION.md) for the motivation, every change, and troubleshooting.
 >
+> **Expect different numbers.** Evaluator scores, judge models and console screens differ from the
+> videos. See [Why your results will differ](MIGRATION.md#why-your-results-will-differ-from-the-videos).
+>
 > References: the [SDK migration guide](https://github.com/splunk/splunk-ao-python/blob/main/splunk-ao-migration-tool/README.md)
 > and the [quickstart](https://agent-observability-docs.splunk.com/getting-started/quickstart).
 

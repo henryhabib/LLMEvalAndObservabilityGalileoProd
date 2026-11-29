@@ -2,6 +2,12 @@
 
 This module teaches you how to run experiments in Splunk AO to evaluate and iterate on your LLM applications. You'll learn to experiment in the playground for rapid iteration, run experiments programmatically for automation, and integrate experiments into unit tests for quality gates.
 
+> **Splunk AO note:** "Metrics" are called **evaluators** in Splunk Agent Observability, and
+> LLM-based evaluators need an LLM integration (see the root README). Scores will not match the
+> videos exactly: judge models and some definitions changed. See
+> [Evaluators](../MIGRATION.md#evaluators-formerly-metrics) and
+> [Why your results will differ](../MIGRATION.md#why-your-results-will-differ-from-the-videos).
+
 ## Prerequisites
 
 - Python 3.11+

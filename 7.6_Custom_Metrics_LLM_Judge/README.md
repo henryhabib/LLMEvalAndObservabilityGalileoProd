@@ -2,6 +2,12 @@
 
 ## Building Domain-Specific LLM Evaluators
 
+> **Splunk AO note:** "Metrics" are called **evaluators** in Splunk Agent Observability, and
+> LLM-based evaluators need an LLM integration (see the root README). Scores will not match the
+> videos exactly: judge models and some definitions changed. See
+> [Evaluators](../MIGRATION.md#evaluators-formerly-metrics) and
+> [Why your results will differ](../MIGRATION.md#why-your-results-will-differ-from-the-videos).
+
 This is one of the most important modules in the course. LLM-as-Judge metrics use large language models to evaluate AI outputs, enabling nuanced, context-aware evaluation that goes beyond simple rule-based checking.
 
 ---

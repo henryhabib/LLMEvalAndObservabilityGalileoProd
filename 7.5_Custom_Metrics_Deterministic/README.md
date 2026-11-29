@@ -2,6 +2,12 @@
 
 ## Code-Based Metrics for Domain-Specific Evaluation
 
+> **Splunk AO note:** "Metrics" are called **evaluators** in Splunk Agent Observability, and
+> LLM-based evaluators need an LLM integration (see the root README). Scores will not match the
+> videos exactly: judge models and some definitions changed. See
+> [Evaluators](../MIGRATION.md#evaluators-formerly-metrics) and
+> [Why your results will differ](../MIGRATION.md#why-your-results-will-differ-from-the-videos).
+
 This module teaches you how to create custom deterministic (code-based) metrics in Splunk AO. You'll learn the difference between local and registered metrics, build practical examples like word count and keyword detection, and create composite metrics that combine multiple evaluations.
 
 ---
